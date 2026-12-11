@@ -1,0 +1,14 @@
+<component name="TykeSettingsTab" extends="Group">
+    <!-- TykeTube: one category in the Settings left column. -->
+    <interface>
+        <field id="displayText" type="string" alias="label.text" />
+        <field id="selected" type="boolean" value="false" onChange="Repaint" />
+    </interface>
+    <children>
+        <Poster id="bg" uri="pkg:/images/white.$$RES$$.9.png" width="270" height="44" blendColor="#EBEBEBFF" opacity="0" />
+        <Rectangle id="bar" width="4" height="44" color="#E5162AFF" visible="false" />
+        <Label id="label" translation="[18, 0]" width="244" height="44" vertAlign="center" color="#EBEBEBFF">
+            <Font role="font" uri="font:MediumSystemFontFile" size="20" />
+        </Label>
+    </children>
+</component>

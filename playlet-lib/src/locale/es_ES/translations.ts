@@ -149,7 +149,7 @@
         <translation>Por favor, ten en cuenta que una cuenta de Invidious es diferente de una cuenta de YouTube.</translation>
     </message>
     <message>
-        <source>Do you want to exit Playlet?</source>
+        <source>Do you want to exit TykeTube?</source>
         <translation>¿Quieres salir de Playlet?</translation>
     </message>
     <message>
@@ -489,7 +489,7 @@
         <translation>Activado</translation>
     </message>
     <message>
-        <source>Search history preferences</source>
+        <source>Saved searches</source>
         <translation>Ajustes de historial de búsqueda</translation>
     </message>
     <message>
@@ -537,7 +537,7 @@
         <translation>No hay Marcadores</translation>
     </message>
     <message>
-        <source>This will restart Playlet.</source>
+        <source>This will restart TykeTube.</source>
         <translation>Esto reiniciará Playlet.</translation>
     </message>
     <message>
@@ -609,7 +609,7 @@
         <translation>Añadir a la cola</translation>
     </message>
     <message>
-        <source>Thank you for using Playlet.</source>
+        <source>Thank you for using TykeTube.</source>
         <translation>Gracias por usar Playlet.</translation>
     </message>
     <message>
@@ -841,11 +841,11 @@
         <translation>No se pudo obtener la dirección IP: ¿estás conectado a internet?</translation>
     </message>
     <message>
-        <source>Playlet Web App</source>
+        <source>TykeTube Web App</source>
         <translation>Aplicación web de Playlet</translation>
     </message>
     <message>
-        <source>Use Playlet Remote in the browser</source>
+        <source>Use TykeTube Remote in the browser</source>
         <translation>Utiliza el control remoto de Playlet en el navegador</translation>
     </message>
     <message>
@@ -945,7 +945,7 @@
         <translation>Hace 1 año</translation>
     </message>
     <message>
-        <source>Cast from the YouTube app to Playlet</source>
+        <source>Cast from the YouTube app to TykeTube</source>
         <translation>Transmitir desde la aplicación YouTube a Playlet</translation>
     </message>
     <message>
@@ -981,15 +981,15 @@
         <translation>Reproducción</translation>
     </message>
     <message>
-        <source>Playback preferences</source>
+        <source>Video playback</source>
         <translation>Ajustes de reproducción</translation>
     </message>
     <message>
-        <source>Invidious preferences</source>
+        <source>Invidious server</source>
         <translation>Ajustes de Invidious</translation>
     </message>
     <message>
-        <source>Invidious instance to use. Example: https://example.com</source>
+        <source>Your Invidious server address</source>
         <translation>Utilizar instancia de Invidious. Ejemplo: https://example.com</translation>
     </message>
     <message>
@@ -997,7 +997,7 @@
         <translation>Videos de proxy</translation>
     </message>
     <message>
-        <source>Proxy videos through the Invidious server. This is useful if videos are geoblocked.</source>
+        <source>Stream through the Invidious server (helps with region blocks)</source>
         <translation>Vídeos de proxy a través del servidor de Invidious. Esto es útil cuando los videos están bloqueados por región.</translation>
     </message>
     <message>
@@ -1005,15 +1005,15 @@
         <translation>SponsorBlock</translation>
     </message>
     <message>
-        <source>Enable SponsorBlock</source>
+        <source>Skip sponsor segments</source>
         <translation>Activar SponsorBlock</translation>
     </message>
     <message>
-        <source>Show notifications when a segment is skipped</source>
+        <source>Show a message when skipping</source>
         <translation>Mostrar notificaciones cuando se salte una sección</translation>
     </message>
     <message>
-        <source>Clear search history from Playlet. This affects the search suggestions. This does not affect the watch history on Invidious.</source>
+        <source>Delete your saved searches</source>
         <translation>Borrar el historial de búsqueda de Playlet. Esto afectará a las sugerencias. Esto no afectará al historial de reproducción de Invidious.</translation>
     </message>
     <message>
@@ -1025,15 +1025,15 @@
         <translation>Reproducción automática</translation>
     </message>
     <message>
-        <source>When you finish a video, another plays automatically</source>
+        <source>Play another video when one ends</source>
         <translation>Al terminar de ver un video, otro se reproduce automáticamente</translation>
     </message>
     <message>
-        <source>SponsorBlock preferences</source>
+        <source>Skip sponsors and intros</source>
         <translation>Ajustes de SponsorBlock</translation>
     </message>
     <message>
-        <source>Enable/disable and reorder sections on the home screen</source>
+        <source>Choose and order the rows on Home</source>
         <translation>Activar/Desactivar y reordenar secciones en la pantalla de inicio</translation>
     </message>
     <message>
@@ -1041,7 +1041,7 @@
         <translation>Cola de notificaciones</translation>
     </message>
     <message>
-        <source>Show a notification when a video is added to the queue</source>
+        <source>Show a message when a video is queued</source>
         <translation>Mostrar una notificación cuando se añada un video a la cola</translation>
     </message>
     <message>
@@ -1153,11 +1153,11 @@
         <translation>Cualquier duración</translation>
     </message>
     <message>
-        <source>Clear cache from cachefs: and tmp:</source>
+        <source>Fixes stuck or missing content</source>
         <translation>Limpiar caché de cachefs: y tmp:</translation>
     </message>
     <message>
-        <source>Invidious instance to use. Example: https://example.com. Find more instances at %INVIDIOUS_PUBLIC_INSTANCES%</source>
+        <source>Your Invidious server. Find one at %INVIDIOUS_PUBLIC_INSTANCES%</source>
         <translation>Utilizar instancia de Invidious, Ejemplo: https://example.com. Encuentra más instancias en %INVIDIOUS_PUBLIC_INSTANCES%</translation>
     </message>
     <message>
@@ -1177,15 +1177,15 @@
         <translation>Informaciones diversas</translation>
     </message>
     <message>
-        <source>Misc. preferences</source>
+        <source>Other options</source>
         <translation>Otras configuraciones</translation>
     </message>
     <message>
-        <source>Playlet Library version</source>
+        <source>TykeTube Library version</source>
         <translation>Versión de la biblioteca Playlet</translation>
     </message>
     <message>
-        <source>The version of Playlet Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.</source>
+        <source>The version of TykeTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.</source>
         <translation>La versión de Playlet Lib que se utilizará. Estas corresponden a las versiones etiquetadas en Github. Las versiones que no tienen un archivo playlet-lib.zip están deshabilitadas.</translation>
     </message>
     <message>
@@ -1197,7 +1197,7 @@
         <translation>Recordatorio de interacción</translation>
     </message>
     <message>
-        <source>Are you sure you want to change the Playlet Library version to %1?</source>
+        <source>Are you sure you want to change the TykeTube Library version to %1?</source>
         <translation>¿Estás seguro de que deseas cambiar la versión de la biblioteca Playlet a %1?</translation>
     </message>
     <message>
@@ -1205,7 +1205,7 @@
         <translation>Relleno</translation>
     </message>
     <message>
-        <source>Playlet Library version changed. Playlet will now restart.</source>
+        <source>TykeTube Library version changed. TykeTube will now restart.</source>
         <translation>Se modificó la versión de la biblioteca Playlet. Playlet ahora se reiniciará.</translation>
     </message>
     <message>
@@ -1273,11 +1273,11 @@
         <translation>Descargo de responsabilidad</translation>
     </message>
     <message>
-        <source>Playlet is a third-party app and is not affiliated with, endorsed by, or sponsored by YouTube or Google. All trademarks and registered trademarks mentioned are the property of their respective owners and are used only for identification purposes.</source>
+        <source>TykeTube is a third-party app and is not affiliated with, endorsed by, or sponsored by YouTube or Google. All trademarks and registered trademarks mentioned are the property of their respective owners and are used only for identification purposes.</source>
         <translation>Playlet es una aplicación de terceros y no está afiliada, respaldada ni patrocinada por YouTube ni Google. Todas las marcas comerciales y marcas registradas mencionadas son propiedad de sus respectivos dueños y se utilizan únicamente con fines de identificación.</translation>
     </message>
     <message>
-        <source>By using Playlet and signing in with your YouTube account, you acknowledge that you do so at your own risk. The developers of Playlet are not liable for any harm, including but not limited to data loss, account suspension or ban, hacking, or loss of content.</source>
+        <source>By using TykeTube and signing in with your YouTube account, you acknowledge that you do so at your own risk. The developers of TykeTube and of Playlet (which it is built on) are not liable for any harm, including but not limited to data loss, account suspension or ban, hacking, or loss of content.</source>
         <translation>Al usar Playlet e iniciar sesión con tu cuenta de YouTube, aceptas hacerlo bajo tu propia responsabilidad. Los desarrolladores de Playlet no se hacen responsables de ningún daño, incluyendo, entre otros, la pérdida de datos, la suspensión o el bloqueo de la cuenta, el pirateo informático o la pérdida de contenido.</translation>
     </message>
     <message>
@@ -1301,7 +1301,7 @@
         <translation>Servidor</translation>
     </message>
     <message>
-        <source>Backend preferences</source>
+        <source>Where videos come from</source>
         <translation>Preferencias de el servidor</translation>
     </message>
     <message>
@@ -1309,7 +1309,7 @@
         <translation>Servidor seleccionado</translation>
     </message>
     <message>
-        <source>The backend used for browsing and playing videos.</source>
+        <source>The service used to find and play videos</source>
         <translation>El servidor es usado para navegar y reproducir videos.</translation>
     </message>
     <message>
@@ -1317,7 +1317,7 @@
         <translation>Feed</translation>
     </message>
     <message>
-        <source>Feed preferences</source>
+        <source>Home feed</source>
         <translation>Preferencias de el feed</translation>
     </message>
     <message>
@@ -1325,7 +1325,7 @@
         <translation>Desactivar el doblaje automatico</translation>
     </message>
     <message>
-        <source>Remove AI-generated dubbed audio tracks.</source>
+        <source>Skip AI-dubbed audio</source>
         <translation>Elimina el doblaje generado por AI.</translation>
     </message>
     <message>
@@ -1333,11 +1333,11 @@
         <translation>Desactivar Shorts</translation>
     </message>
     <message>
-        <source>Disable short videos.</source>
+        <source>Hide Shorts</source>
         <translation>Desactivar videos shorts.</translation>
     </message>
     <message>
-        <source>Playlet built-in backend</source>
+        <source>TykeTube built-in backend</source>
         <translation>Servidor integrado de Playlet</translation>
     </message>
     <message>
@@ -1345,7 +1345,7 @@
         <translation>Categorias</translation>
     </message>
     <message>
-        <source>Configure which segments to skip</source>
+        <source>Choose what to skip</source>
         <translation>Configurar que segmentos para saltar</translation>
     </message>
     <message>
@@ -1393,7 +1393,7 @@
         <translation>Habilitar diagnósticos</translation>
     </message>
     <message>
-        <source>Help improve Playlet by enabling diagnostics. This will send anonymous diagnotics data to the developer.</source>
+        <source>Send anonymous diagnostics data to the Playlet developer (TykeTube is built on Playlet).</source>
         <translation>Ayuda a mejorar Playlet activando las herramientas de diagnóstico. Esto enviará datos de diagnóstico anónimos al desarrollador.</translation>
     </message>
     <message>
@@ -1401,7 +1401,7 @@
         <translation>Backend cambiado</translation>
     </message>
     <message>
-        <source>Backend changed to Playlet, because no Invidious instance is set.</source>
+        <source>Backend changed to TykeTube, because no Invidious instance is set.</source>
         <translation type="unfinished">Backend cambiado a Playlet, porque no hay ninguna instancia de Invidious colocada.</translation>
     </message>
 </context>

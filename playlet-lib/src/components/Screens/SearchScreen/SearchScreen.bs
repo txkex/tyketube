@@ -27,6 +27,21 @@ function Init()
     textEditBox = m.keyboard.textEditBox
     textEditBox.voiceEntryType = "generic"
     textEditBox.voiceEnabled = true
+    textEditBox.hintText = "Search YouTube"
+    textEditBox.textColor = "#EBEBEBFF"
+    textEditBox.hintTextColor = "#8C8C8CFF"
+    textEditBox.backgroundUri = "pkg:/images/tyke-clear.png" ' the pill behind it is the visible bar
+    ' TykeTube colours: the keyboard's supported way to restyle is a palette
+    palette = CreateObject("roSGNode", "RSGPalette")
+    palette.colors = {
+        PrimaryTextColor: "#EBEBEBFF"
+        SecondaryTextColor: "#8C8C8CFF"
+        InputFieldColor: "#EBEBEBFF"
+        KeyboardColor: "#161616FF"
+        FocusColor: "#EBEBEBFF"
+        FocusItemColor: "#161616FF"
+    }
+    m.keyboard.palette = palette
 
     m.top.filters = {
         date: ""
@@ -53,17 +68,17 @@ function OnNodeReady()
     SetNavigation(invalid, RemoteKeys.Back, m.navBar, function()
         ScrollUp()
     end function)
-    SetNavigation(m.suggestions, RemoteKeys.Right, m.keyboard)
-    SetNavigation(m.filtersButton, RemoteKeys.Right, m.keyboard)
-    SetNavigation(m.keyboard, RemoteKeys.Left, m.suggestions)
-    SetNavigation(m.suggestions, RemoteKeys.Left, m.navBar)
-    SetNavigation(m.filtersButton, RemoteKeys.Left, m.navBar)
+    ' TykeTube: keyboard on the left, suggestions on the right
+    SetNavigation(m.keyboard, RemoteKeys.Right, m.suggestions)
+    SetNavigation(m.suggestions, RemoteKeys.Left, m.keyboard)
+    SetNavigation(m.filtersButton, RemoteKeys.Left, m.keyboard)
     SetNavigation(m.keyboard, RemoteKeys.Left, m.navBar)
     SetNavigation(m.rowList, RemoteKeys.Left, m.navBar, function()
         ScrollUp()
     end function)
     SetNavigation(m.filtersButton, RemoteKeys.Down, m.suggestions)
     SetNavigation(m.filtersButton, RemoteKeys.Down, m.keyboard)
+    SetNavigation(m.filtersButton, RemoteKeys.Right, m.keyboard)
 
     SetNavigation(invalid, RemoteKeys.Down, m.rowList, function()
         ScrollDown()
@@ -75,7 +90,8 @@ function OnNodeReady()
     SetNavigation(m.suggestions, RemoteKeys.Up, m.filtersButton)
     SetNavigation(m.keyboard, RemoteKeys.Up, m.filtersButton)
 
-    m.currentNavigtionNode = m.suggestions
+    ' TykeTube: start on the keyboard with an empty bar (not on the last search in the history list)
+    m.currentNavigtionNode = m.keyboard
     ' Trigger suggestions
     OnTextChange()
 end function
@@ -270,6 +286,7 @@ end function
 function OnVisibilityChange()
     if m.top.visible = false
         ClearSearch()
+        m.currentNavigtionNode = m.keyboard
     else
         OnTextChange()
     end if

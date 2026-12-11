@@ -10,35 +10,43 @@
     </interface>
     <children>
         <Group id="container">
+            <!-- TykeTube layout: keyboard (with its text box as the search field) left, suggestions right -->
+            <Poster uri="pkg:/images/logo-dark.png" width="108" height="32" translation="[90, 22]" />
             <ButtonEx
                 id="filtersButton"
-                translation="[155,64]"
+                translation="[1090,40]"
                 iconUri="pkg:/images/icons/filters.png"
                 anchor="[0,0.5]"
-                padding="[30,30]"
+                padding="[24,24]"
                 text="Filters" />
 
+            <!-- TykeTube search bar: a rounded pill with a magnifier behind the keyboard's own text box -->
+            <Poster id="searchPill" uri="pkg:/images/tyke-pill.$$RES$$.9.png" translation="[96,64]" width="454" height="60" blendColor="#EBEBEBFF" opacity="0.13" />
+            <Poster uri="pkg:/images/icons/search.png" translation="[114,82]" width="24" height="24" opacity="0.75" />
             <SearchKeyboard
                 id="keyboard"
-                translation="[630,102]" />
+                translation="[150,70]" />
 
+            <Label id="suggestionsLabel" text="SUGGESTIONS" translation="[790,118]" width="420" height="24" color="#8C8C8CFF">
+                <Font role="font" uri="font:MediumSystemFontFile" size="15" />
+            </Label>
             <ButtonGroup
                 id="suggestions"
                 focusable="false"
                 minWidth="400"
-                maxWidth="480"
-                buttonHeight="50"
-                translation="[125,100]" />
+                maxWidth="430"
+                buttonHeight="46"
+                translation="[780,146]" />
             <VideoRowList
                 itemComponentName="RowCell"
                 id="rowList"
                 focusable="false"
                 translation="[0,620]"
                 numRows="1"
-                rowitemSize="[[350,196]]"
-                rowItemSpacing="[[25,0]]"
-                itemSize="[1280,326]"
-                itemSpacing="[0,65]"
+                rowitemSize="[[262,147]]"
+                rowItemSpacing="[[22,0]]"
+                itemSize="[1280,262]"
+                itemSpacing="[0,50]"
                 rowLabelOffset="[[90,20]]"
                 focusXOffset="[90]"
                 showRowLabel="[true]"

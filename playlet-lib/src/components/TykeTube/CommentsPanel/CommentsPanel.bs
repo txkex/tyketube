@@ -1,0 +1,147 @@
+import "pkg:/source/utils/Types.bs"
+
+const VISIBLE_ITEMS = 4
+const ITEM_HEIGHT = 140
+const ITEM_WIDTH = 472
+
+function Init()
+    m.top.visible = false
+    m.slide = m.top.findNode("slide")
+    m.slideIn = m.top.findNode("slideIn")
+    m.items = m.top.findNode("items")
+    m.count = m.top.findNode("count")
+    m.status = m.top.findNode("status")
+    m.firstVisible = 0
+
+    m.cells = []
+    for i = 0 to VISIBLE_ITEMS - 1
+        cell = CreateCell()
+        cell.group.translation = [0, i * ITEM_HEIGHT]
+        m.items.appendChild(cell.group)
+        m.cells.Push(cell)
+    end for
+
+    m.top.ObserveField("shown", FuncName(OnShown))
+    m.top.ObserveField("comments", FuncName(Repaint))
+    m.top.ObserveField("focusedIndex", FuncName(Repaint))
+    m.top.ObserveField("countText", FuncName(Repaint))
+    m.top.ObserveField("statusText", FuncName(Repaint))
+end function
+
+function OnShown() as void
+    m.top.visible = m.top.shown
+    if m.top.shown
+        m.slide.translation = [1280, 0]
+        m.slideIn.control = "stop"
+        m.slideIn.control = "start"
+    end if
+end function
+
+function CreateCell() as object
+    group = CreateObject("roSGNode", "Group")
+
+    highlight = CreateObject("roSGNode", "Rectangle")
+    highlight.width = ITEM_WIDTH
+    highlight.height = ITEM_HEIGHT - 8
+    highlight.color = "#EBEBEB22"
+    group.appendChild(highlight)
+
+    mask = CreateObject("roSGNode", "MaskGroup")
+    mask.maskUri = "pkg:/images/white-circle.png"
+    mask.maskSize = [40, 40]
+    mask.translation = [14, 14]
+    avatar = CreateObject("roSGNode", "Poster")
+    avatar.width = 40
+    avatar.height = 40
+    avatar.loadDisplayMode = "scaleToFill"
+    mask.appendChild(avatar)
+    group.appendChild(mask)
+
+    author = CreateLabel(68, 12, 390, 22, "font:BoldSystemFontFile", 16, "#EBEBEBFF")
+    group.appendChild(author)
+
+    text = CreateLabel(68, 38, 390, 66, "font:SystemFontFile", 17, "#E8E8E8FF")
+    text.wrap = true
+    text.maxLines = 3
+    group.appendChild(text)
+
+    meta = CreateLabel(68, 106, 390, 20, "font:SystemFontFile", 15, "#9A9A9AFF")
+    group.appendChild(meta)
+
+    return { group: group, highlight: highlight, avatar: avatar, author: author, text: text, meta: meta }
+end function
+
+function CreateLabel(x as integer, y as integer, width as integer, height as integer, fontUri as string, size as integer, color as string) as object
+    label = CreateObject("roSGNode", "Label")
+    label.translation = [x, y]
+    label.width = width
+    label.height = height
+    label.color = color
+    font = CreateObject("roSGNode", "Font")
+    font.uri = fontUri
+    font.size = size
+    label.font = font
+    return label
+end function
+
+function Repaint() as void
+    comments = m.top.comments
+    if not IsArray(comments)
+        comments = []
+    end if
+    m.count.text = m.top.countText
+
+    status = m.top.statusText
+    if status = "" and comments.Count() = 0
+        status = "No comments"
+    end if
+    m.status.text = status
+    m.status.visible = (status <> "" and comments.Count() = 0)
+
+    ' scroll so the focused comment stays in the window
+    focused = m.top.focusedIndex
+    if focused < m.firstVisible
+        m.firstVisible = focused
+    else if focused >= m.firstVisible + VISIBLE_ITEMS
+        m.firstVisible = focused - VISIBLE_ITEMS + 1
+    end if
+    if m.firstVisible < 0
+        m.firstVisible = 0
+    end if
+
+    for i = 0 to VISIBLE_ITEMS - 1
+        cell = m.cells[i]
+        index = m.firstVisible + i
+        if index >= comments.Count()
+            cell.group.visible = false
+            continue for
+        end if
+        comment = comments[index]
+        cell.group.visible = true
+        cell.highlight.visible = (index = focused)
+        cell.avatar.uri = ValidString(comment.avatar)
+        author = ValidString(comment.author)
+        published = ValidString(comment.published)
+        if published <> ""
+            author = author + "   " + published
+        end if
+        if comment.pinned = true
+            author = "Pinned · " + author
+        end if
+        cell.author.text = author
+        cell.text.text = ValidString(comment.text)
+        meta = ""
+        likes = ValidString(comment.likes)
+        if likes <> "" and likes <> "0"
+            meta = "Likes " + likes
+        end if
+        replies = ValidString(comment.replies)
+        if replies <> "" and replies <> "0"
+            if meta <> ""
+                meta = meta + "  ·  "
+            end if
+            meta = meta + replies + " replies"
+        end if
+        cell.meta.text = meta
+    end for
+end function

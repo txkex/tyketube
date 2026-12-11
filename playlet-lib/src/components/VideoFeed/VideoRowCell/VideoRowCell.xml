@@ -11,16 +11,16 @@
         <field id="percentDurationWatched" type="float" onChange="OnPercentDurationWatched" />
     </interface>
     <children>
-        <Font id="smallestSystemFont" uri="font:SystemFontFile" size="18" />
-        <Font id="smallestBoldSystemFont" uri="font:MediumSystemFontFile" size="18" />
+        <Font id="smallestSystemFont" uri="font:SystemFontFile" size="16" />
+        <Font id="smallestBoldSystemFont" uri="font:MediumSystemFontFile" size="16" />
 
         <LayoutGroup
-            itemSpacings="[24,5,5]">
+            itemSpacings="[14,4,2]">
             <Poster
                 id="thumbnail"
                 loadDisplayMode="scaleToZoom"
-                width="350"
-                height="196"
+                width="262"
+                height="147"
                 failedBitmapUri="pkg:/images/thumbnail-missing.jpg">
                 <Rectangle
                     id="durationRect"
@@ -28,7 +28,7 @@
                     height="26"
                     color="0x000000"
                     opacity="0.8"
-                    translation="[290, 162]">
+                    translation="[196, 115]">
                     <Label
                         height="26"
                         id="durationLabel"
@@ -38,28 +38,58 @@
                         translation="[8, 0]" />
                 </Rectangle>
                 <Rectangle
+                    id="progressTrack"
+                    width="262"
+                    height="4"
+                    color="#EBEBEB"
+                    opacity="0.35"
+                    visible="false"
+                    translation="[0, 143]" />
+                <Rectangle
                     id="progressRect"
-                    width="350"
-                    height="5"
-                    color="#FF0000"
-                    translation="[0, 192]"
+                    width="262"
+                    height="4"
+                    color="#E50914"
+                    translation="[0, 143]"
                     scale="[0, 1]">
+                </Rectangle>
+                <Poster
+                    id="cardCorners"
+                    width="262"
+                    height="147"
+                    uri="pkg:/images/card-corners.png" />
+                <Rectangle
+                    id="newBadge"
+                    width="46"
+                    height="22"
+                    color="#B0000F"
+                    visible="false"
+                    translation="[8, 8]">
+                    <Label
+                        text="NEW"
+                        width="46"
+                        height="22"
+                        horizAlign="center"
+                        vertAlign="center"
+                        color="#EBEBEB">
+                        <Font role="font" uri="font:BoldSystemFontFile" size="13" />
+                    </Label>
                 </Rectangle>
             </Poster>
             <Label
                 id="titleLabel"
-                width="350"
+                width="262"
                 font="font:SmallestBoldSystemFont"
                 maxLines="2"
                 wrap="true" />
             <Label
                 id="authorLabel"
-                width="350"
+                width="262"
                 height="25"
                 font="font:SmallestSystemFont" />
             <Label
                 id="viewCountDateLabel"
-                width="350"
+                width="262"
                 height="25"
                 font="font:SmallestSystemFont" />
         </LayoutGroup>

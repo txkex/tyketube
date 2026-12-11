@@ -9,31 +9,31 @@
   const displayNames = [
     {
       key: "app_version",
-      displayText: "Playlet App Version",
+      displayText: "TykeTube App Version",
     },
     {
       key: "lib_version",
-      displayText: "Playlet Library Version",
+      displayText: "TykeTube Library Version",
     },
     {
       key: "lib_version_latest",
-      displayText: "Playlet Library Latest Version",
+      displayText: "Playlet (upstream) Latest Version",
     },
     {
       key: "lib_url",
-      displayText: "Playlet Library URL",
+      displayText: "TykeTube Library URL",
     },
     {
       key: "lib_url_type",
-      displayText: "Playlet Library URL Type",
+      displayText: "Library URL Type",
     },
     {
       key: "app_git_commit_hash",
-      displayText: "Playlet App Git Commit Hash",
+      displayText: "App Git Commit Hash",
     },
     {
       key: "lib_git_commit_hash",
-      displayText: "Playlet Library Git Commit Hash",
+      displayText: "Library Git Commit Hash",
     },
     {
       key: "id",

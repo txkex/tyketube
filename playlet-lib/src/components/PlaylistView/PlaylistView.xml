@@ -12,9 +12,10 @@
     </interface>
     <children>
         <Rectangle
+            id="tykeBg"
             width="1280"
             height="720"
-            color="0x242424" />
+            color="0x161616FF" />
         <Poster
             id="backgroundSmall"
             width="1280"

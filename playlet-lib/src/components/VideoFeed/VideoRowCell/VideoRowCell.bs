@@ -1,3 +1,4 @@
+import "pkg:/components/TykeTube/TykeTheme.bs"
 import "pkg:/source/utils/Locale.bs"
 import "pkg:/source/utils/MathUtils.bs"
 import "pkg:/source/utils/StringUtils.bs"
@@ -10,6 +11,17 @@ function Init()
     m.smallestSystemFont = m.top.FindNode("smallestSystemFont")
     m.smallestBoldSystemFont = m.top.FindNode("smallestBoldSystemFont")
     m.progressRect = m.top.FindNode("progressRect")
+    m.progressTrack = m.top.FindNode("progressTrack")
+    m.newBadge = m.top.FindNode("newBadge")
+end function
+
+' TykeTube: a NEW badge on videos published in the last day ("5 minutes ago", "3 hours ago").
+function IsNewVideo(publishedText as dynamic) as boolean
+    if not IsString(publishedText)
+        return false
+    end if
+    text = LCase(publishedText)
+    return text.InStr("second") >= 0 or text.InStr("minute") >= 0 or text.InStr("hour") >= 0
 end function
 
 function OnContentSet() as void
@@ -54,6 +66,12 @@ function OnContentSet() as void
     m.top.viewCountDate = viewCountDate
 
     m.top.thumbnailUri = content.thumbnail
+    accent = TykeTheme.Accent()
+    m.progressRect.color = accent
+    if m.newBadge <> invalid
+        m.newBadge.color = accent
+        m.newBadge.visible = content.isUpcoming <> true and content.liveNow <> true and IsNewVideo(content.publishedText)
+    end if
 
     m.top.percentDurationWatched = content.percentDurationWatched
 
@@ -89,7 +107,7 @@ function SetDurationLabel(text as string, bgColor as string, bgOpacity as float,
     size = label.localBoundingRect()
 
     rect.width = size.width + 16
-    rect.translation = [rectParent.width - rect.width, rect.translation[1]]
+    rect.translation = [rectParent.width - rect.width - 6, rect.translation[1]]
     rect.color = bgColor
     rect.opacity = bgOpacity
 end function
@@ -101,4 +119,7 @@ function OnPercentDurationWatched() as void
 
     percent = MathUtils.Clamp(m.top.percentDurationWatched, 0, 100) / 100.0
     m.progressRect.scale = [percent, 1]
+    if m.progressTrack <> invalid
+        m.progressTrack.visible = percent > 0
+    end if
 end function

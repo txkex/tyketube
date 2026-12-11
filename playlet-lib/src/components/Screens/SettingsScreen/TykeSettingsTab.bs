@@ -1,0 +1,30 @@
+import "pkg:/components/TykeTube/TykeTheme.bs"
+import "pkg:/source/utils/Types.bs"
+
+function Init()
+    m.top.focusable = true
+    m.bg = m.top.findNode("bg")
+    m.bar = m.top.findNode("bar")
+    m.label = m.top.findNode("label")
+    m.top.observeField("focusedChild", FuncName(Repaint))
+    Repaint()
+end function
+
+' focused: filled; selected (its options are showing while you're in them): light fill + accent bar.
+function Repaint() as void
+    focused = m.top.hasFocus()
+    if focused
+        m.bg.opacity = 0.16
+    else if m.top.selected
+        m.bg.opacity = 0.08
+    else
+        m.bg.opacity = 0
+    end if
+    m.bar.visible = focused or m.top.selected
+    m.bar.color = TykeTheme.Accent()
+    if focused or m.top.selected
+        m.label.opacity = 1
+    else
+        m.label.opacity = 0.7
+    end if
+end function

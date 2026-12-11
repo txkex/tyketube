@@ -2,13 +2,13 @@ function GetLoadingMessage() as string
     messages = GetLoadingMessagesFromCache()
     if messages = invalid or messages.count() = 0
         messages = [
-            "Now loading Playlet...",
+            "Now loading TykeTube...",
             "One moment please...",
             "Downloading the internet...",
             "Unclogging the tubes...",
             "Warming up the flux capacitor...",
             "Loading, ehm, stuff...",
-            "Restoring quantum entanglement...",
+            "TV's can spy now?!?!",
             "Searching for kitten videos...",
             "One Mississippi... two Mississippi...",
             "Checking the TV's extended warranty...",
@@ -26,6 +26,11 @@ function GetLoadingMessage() as string
             "Finding that song that goes 'La la lala la'...",
             "Waiting for the spinny thing to finish...",
             "Oh I'm on TV... Hi mom!",
+            "Visit my website at https://tyke.lol",
+            "Claude vibecode to fix this",
+            "At least you're not on Netflix",
+            "I see you",
+            "It's sad we have to do all this for a good YT experience",
         ]
     end if
     index = GetRandom(0, messages.count() - 1)

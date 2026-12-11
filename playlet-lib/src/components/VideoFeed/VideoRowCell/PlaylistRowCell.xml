@@ -11,12 +11,12 @@
     </interface>
     <children>
         <LayoutGroup
-            itemSpacings="[24,5,5]">
+            itemSpacings="[14,4,2]">
             <Poster
                 id="thumbnail"
                 loadDisplayMode="scaleToZoom"
-                width="350"
-                height="196"
+                width="262"
+                height="147"
                 failedBitmapUri="pkg:/images/thumbnail-missing.jpg">
                 <Rectangle
                     id="videoCountRect"
@@ -24,7 +24,7 @@
                     height="26"
                     color="0x000000"
                     opacity="0.8"
-                    translation="[290, 162]">
+                    translation="[196, 115]">
                     <Label
                         height="26"
                         id="videoCountLabel"
@@ -33,22 +33,27 @@
                         font="font:SmallestSystemFont"
                         translation="[8, 0]" />
                 </Rectangle>
+                <Poster
+                    id="cardCorners"
+                    width="262"
+                    height="147"
+                    uri="pkg:/images/card-corners.png" />
             </Poster>
 
             <Label
                 id="titleLabel"
-                width="350"
+                width="262"
                 font="font:SmallestBoldSystemFont"
                 maxLines="2"
                 wrap="true" />
             <Label
                 id="authorLabel"
-                width="350"
+                width="262"
                 height="25"
                 font="font:SmallestSystemFont" />
             <Label
                 id="updatedLabel"
-                width="350"
+                width="262"
                 height="25"
                 font="font:SmallestSystemFont" />
         </LayoutGroup>

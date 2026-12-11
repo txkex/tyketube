@@ -1,0 +1,201 @@
+import "pkg:/source/utils/Types.bs"
+
+const CARD_WIDTH = 262
+const CARD_GAP = 22
+const THUMB_HEIGHT = 147
+const VISIBLE_CARDS = 4
+
+function Init()
+    m.top.visible = false
+    m.sheet = m.top.findNode("sheet")
+    m.slideUp = m.top.findNode("slideUp")
+    m.tabsGroup = m.top.findNode("tabsGroup")
+    m.cardsGroup = m.top.findNode("cardsGroup")
+    m.description = m.top.findNode("description")
+    m.empty = m.top.findNode("empty")
+    m.firstVisible = 0
+
+    m.cards = []
+    for i = 0 to VISIBLE_CARDS - 1
+        card = CreateCard()
+        card.group.translation = [i * (CARD_WIDTH + CARD_GAP), 0]
+        m.cardsGroup.appendChild(card.group)
+        m.cards.Push(card)
+    end for
+
+    m.top.ObserveField("shown", FuncName(OnShown))
+    for each field in ["tabs", "tabIndex", "focusRow", "items", "itemIndex", "description", "showDescription", "emptyText"]
+        m.top.ObserveField(field, FuncName(Repaint))
+    end for
+end function
+
+function OnShown() as void
+    m.top.visible = m.top.shown
+    if m.top.shown
+        m.firstVisible = 0
+        m.sheet.translation = [0, 720]
+        m.slideUp.control = "stop"
+        m.slideUp.control = "start"
+        Repaint()
+    end if
+end function
+
+function CreateCard() as object
+    group = CreateObject("roSGNode", "Group")
+
+    outline = CreateObject("roSGNode", "Rectangle")
+    outline.translation = [-4, -4]
+    outline.width = CARD_WIDTH + 8
+    outline.height = THUMB_HEIGHT + 8
+    outline.color = "#EBEBEBFF"
+    group.appendChild(outline)
+
+    placeholder = CreateObject("roSGNode", "Rectangle")
+    placeholder.width = CARD_WIDTH
+    placeholder.height = THUMB_HEIGHT
+    placeholder.color = "#2A2A2AFF"
+    group.appendChild(placeholder)
+
+    thumb = CreateObject("roSGNode", "Poster")
+    thumb.width = CARD_WIDTH
+    thumb.height = THUMB_HEIGHT
+    thumb.loadDisplayMode = "scaleToFill"
+    group.appendChild(thumb)
+
+    badgeBg = CreateObject("roSGNode", "Rectangle")
+    badgeBg.color = "#161616CC"
+    badgeBg.height = 22
+    group.appendChild(badgeBg)
+    badge = MakeLabel(0, 0, 80, 22, "font:SystemFontFile", 14, "#EBEBEBFF")
+    badge.horizAlign = "center"
+    badge.vertAlign = "center"
+    group.appendChild(badge)
+
+    title = MakeLabel(0, THUMB_HEIGHT + 10, CARD_WIDTH, 44, "font:BoldSystemFontFile", 16, "#EBEBEBFF")
+    title.wrap = true
+    title.maxLines = 2
+    group.appendChild(title)
+
+    subtitle = MakeLabel(0, THUMB_HEIGHT + 58, CARD_WIDTH, 20, "font:SystemFontFile", 14, "#9A9A9AFF")
+    group.appendChild(subtitle)
+
+    return { group: group, outline: outline, thumb: thumb, badge: badge, badgeBg: badgeBg, title: title, subtitle: subtitle }
+end function
+
+function MakeLabel(x as integer, y as integer, width as integer, height as integer, fontUri as string, size as integer, color as string) as object
+    label = CreateObject("roSGNode", "Label")
+    label.translation = [x, y]
+    label.width = width
+    label.height = height
+    label.color = color
+    font = CreateObject("roSGNode", "Font")
+    font.uri = fontUri
+    font.size = size
+    label.font = font
+    return label
+end function
+
+function Repaint() as void
+    if not m.top.shown
+        return
+    end if
+    DrawTabs()
+
+    showDescription = m.top.showDescription
+    m.description.visible = showDescription
+    m.description.text = m.top.description
+
+    items = m.top.items
+    if not IsArray(items)
+        items = []
+    end if
+    m.cardsGroup.visible = not showDescription
+    m.empty.visible = (not showDescription and items.Count() = 0)
+    m.empty.text = m.top.emptyText
+    if showDescription
+        return
+    end if
+
+    focused = m.top.itemIndex
+    if focused < m.firstVisible
+        m.firstVisible = focused
+    else if focused >= m.firstVisible + VISIBLE_CARDS
+        m.firstVisible = focused - VISIBLE_CARDS + 1
+    end if
+    if m.firstVisible < 0
+        m.firstVisible = 0
+    end if
+
+    cardsFocused = (m.top.focusRow = 1)
+    for i = 0 to VISIBLE_CARDS - 1
+        card = m.cards[i]
+        index = m.firstVisible + i
+        if index >= items.Count()
+            card.group.visible = false
+            continue for
+        end if
+        item = items[index]
+        card.group.visible = true
+        card.outline.visible = cardsFocused and index = focused
+        card.thumb.uri = ValidString(item.thumbnail)
+        card.title.text = ValidString(item.title)
+        card.subtitle.text = ValidString(item.subtitle)
+        badge = ValidString(item.badge)
+        card.badge.visible = (badge <> "")
+        card.badgeBg.visible = (badge <> "")
+        if badge <> ""
+            card.badge.text = badge
+            width = Int(card.badge.boundingRect().width) + 14
+            card.badge.width = width
+            card.badgeBg.width = width
+            card.badge.translation = [CARD_WIDTH - width - 8, THUMB_HEIGHT - 30]
+            card.badgeBg.translation = [CARD_WIDTH - width - 8, THUMB_HEIGHT - 30]
+        end if
+    end for
+end function
+
+' Tab chips are few and change rarely: rebuild.
+function DrawTabs() as void
+    while m.tabsGroup.getChildCount() > 0
+        m.tabsGroup.removeChildIndex(0)
+    end while
+    tabs = m.top.tabs
+    if not IsArray(tabs)
+        return
+    end if
+    x = 0
+    for i = 0 to tabs.Count() - 1
+        selected = (i = m.top.tabIndex)
+        focused = selected and m.top.focusRow = 0
+        label = MakeLabel(0, 0, 0, 40, "font:BoldSystemFontFile", 17, "#EBEBEBFF")
+        label.text = tabs[i]
+        label.vertAlign = "center"
+        textWidth = Int(label.boundingRect().width)
+        chipWidth = textWidth + 40
+
+        chip = CreateObject("roSGNode", "Rectangle")
+        chip.width = chipWidth
+        chip.height = 40
+        chip.translation = [x, 0]
+        if selected
+            chip.color = "#EBEBEBFF"
+            label.color = "#161616FF"
+        else
+            chip.color = "#2C2C2CFF"
+        end if
+        m.tabsGroup.appendChild(chip)
+        if focused
+            ring = CreateObject("roSGNode", "Rectangle")
+            ring.width = chipWidth
+            ring.height = 4
+            ring.translation = [x, 44]
+            ring.color = "#E50914FF"
+            m.tabsGroup.appendChild(ring)
+        end if
+        label.width = chipWidth
+        label.horizAlign = "center"
+        label.translation = [x, 0]
+        m.tabsGroup.appendChild(label)
+        x += chipWidth + 12
+    end for
+end function

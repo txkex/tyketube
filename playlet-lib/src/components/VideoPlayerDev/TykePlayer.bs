@@ -1,0 +1,955 @@
+import "pkg:/components/ChannelView/ChannelUtils.bs"
+import "pkg:/components/JobSystem/Jobs.bs"
+import "pkg:/components/JobSystem/JobSystem.bs"
+import "pkg:/components/Services/Invidious/InvidiousToContentNode.bs"
+import "pkg:/components/VideoQueue/VideoQueueUtils.bs"
+import "pkg:/source/utils/RemoteKeys.bs"
+import "pkg:/source/utils/Types.bs"
+
+' TykeTube additions to the player coordinator (same component scope as VideoPlayerDev.bs, so they share m):
+' like/dislike counts + rating, the comments panel, go-to-channel, captions toggle, the settings sheet
+' (speed, captions, sleep timer, autoplay), YouTube chapters on the bar, and the "Up next" countdown.
+'
+' Panels are virtual-focus overlays like the rest of the player: real focus stays on the Video node and
+' TykeHandleKey routes keys to whichever panel is open (m.tykePanel).
+
+const TYKE_UPNEXT_SECONDS = 5
+const TYKE_COMMENTS_PREFETCH_MARGIN = 3
+
+function TykeInit() as void
+    m.tykeCommentsPanel = m.top.findNode("tykeComments")
+    m.tykeSettingsSheet = m.top.findNode("tykeSettings")
+    m.tykeUpNextCard = m.top.findNode("tykeUpNext")
+    m.tykeMorePanel = m.top.findNode("tykeMore")
+    m.tykeMoreTabs = []
+    m.tykeMoreTabIndex = 0
+    m.tykeToast = m.top.findNode("tykeToast")
+    m.tykeToastLabel = m.top.findNode("tykeToastLabel")
+    m.tykeToastBg = m.top.findNode("tykeToastBg")
+    m.tykeToastTimer = m.top.findNode("tykeToastTimer")
+    m.tykeSleepTimer = m.top.findNode("tykeSleepTimer")
+    m.tykeUpNextTimer = m.top.findNode("tykeUpNextTimer")
+    m.tykeDim = m.top.findNode("tykeDim")
+    m.tykeDimHint = m.top.findNode("tykeDimHint")
+    m.tykeDimTitle = m.top.findNode("tykeDimTitle")
+    m.tykeDimHintTimer = m.top.findNode("tykeDimHintTimer")
+    m.tykeDimHintTimer.ObserveField("fire", FuncName(TykeOnDimHintTimer))
+    m.tykeDimmed = false
+
+    m.tykeToastTimer.ObserveField("fire", FuncName(TykeOnToastTimer))
+    m.tykeSleepTimer.ObserveField("fire", FuncName(TykeOnSleepTimer))
+    m.tykeUpNextTimer.ObserveField("fire", FuncName(TykeOnUpNextTick))
+
+    m.tykePanel = ""
+    m.tykeKeyClock = CreateObject("roTimespan")
+    m.tykeLastKey = ""
+    m.tykeLastKeyMs = -10000
+    m.tykeControlsChangedMs = -10000
+    m.tykeSleepLabel = "Off"
+    m.tykeSleepAtEnd = false
+    m.tykeSpeedIndex = 2
+    m.tykeUpNextVideo = invalid
+    m.tykeSettingsOptionsKey = ""
+    TykeResetForContent()
+end function
+
+' Per-video state, reset whenever a new video loads.
+function TykeResetForContent() as void
+    m.tykeChapters = []
+    m.tykeChannelId = ""
+    m.tykeComments = []
+    m.tykeCommentsToken = ""
+    m.tykeCommentsNext = ""
+    m.tykeCommentsCount = ""
+    m.tykeCommentsLoading = false
+    m.tykeCommentsFocus = 0
+    m.tykeRating = "" ' "", "like" or "dislike"
+    m.tykeLikesText = ""
+    if m.tykeCommentsJob <> invalid
+        m.tykeCommentsJob.cancel = true
+        m.tykeCommentsJob = invalid
+    end if
+    if m.tykeDislikesJob <> invalid
+        m.tykeDislikesJob.cancel = true
+        m.tykeDislikesJob = invalid
+    end if
+    m.buttonRow.likesText = ""
+    m.buttonRow.dislikesText = ""
+    m.buttonRow.commentsText = ""
+end function
+
+'-------------------------------------------------------------------------------
+' Content
+'-------------------------------------------------------------------------------
+function TykeExtras(content as object) as object
+    if content = invalid
+        return {}
+    end if
+    metadata = content.metadata
+    if IsAssociativeArray(metadata) and IsAssociativeArray(metadata.tyke)
+        return metadata.tyke
+    end if
+    return {}
+end function
+
+' Called once the video's metadata is in (OnVideoContentJobDone).
+function TykeOnContentReady(content as object) as void
+    TykeResetForContent()
+    metadata = ValidAssociativeArray(content.metadata)
+    tyke = TykeExtras(content)
+
+    likes = ValidString(tyke.likes)
+    if likes = "" and IsNumber(metadata.likeCount) and metadata.likeCount > 0
+        likes = TykeCompactNumber(metadata.likeCount) ' Invidious backend
+    end if
+    m.tykeLikesText = likes
+    m.buttonRow.likesText = likes
+
+    m.tykeChannelId = ValidString(metadata.authorId)
+    if m.tykeChannelId = ""
+        m.tykeChannelId = ValidString(tyke.channelId)
+    end if
+
+    if IsArray(tyke.chapters)
+        m.tykeChapters = tyke.chapters
+    end if
+
+    m.tykeCommentsToken = ValidString(tyke.commentsToken)
+    if m.tykeCommentsToken <> ""
+        ' prefetch the first page: the button shows the count and the panel opens instantly.
+        TykeLoadComments(m.tykeCommentsToken)
+    end if
+
+    videoId = ValidString(content.videoId)
+    if videoId <> "" and content.Live <> true
+        m.tykeDislikesJob = JobSystem.CreateCallback(TykeOnDislikesJobDone)
+        JobSystem.QueueJob(m.jobQueue, Jobs.TykeDislikesJob, { videoId: videoId }, m.tykeDislikesJob)
+    end if
+end function
+
+' The line under the title: channel • subscribers • views • age (whatever is known).
+function TykeSecondaryLine(content as object, author as string) as string
+    tyke = TykeExtras(content)
+    parts = []
+    name = author
+    if name = ""
+        name = ValidString(tyke.channelName)
+    end if
+    for each part in [name, ValidString(tyke.subscriberCountText), ValidString(tyke.viewCountText), ValidString(tyke.publishedText)]
+        if part <> ""
+            parts.Push(part)
+        end if
+    end for
+    return parts.Join("  •  ")
+end function
+
+function TykeOnDislikesJobDone(event as object) as void
+    JobSystem.UnobserveCallback(event.getRoSGNode())
+    m.tykeDislikesJob = invalid
+    info = event.getInfo()
+    if info.cancel = true or m.onCloseCalled = true or not info.success
+        return
+    end if
+    dislikes = ValidInt(info.data.dislikes)
+    if dislikes > 0
+        m.buttonRow.dislikesText = TykeCompactNumber(dislikes)
+    end if
+end function
+
+' 1234 -> "1.2K", 5600000 -> "5.6M"
+function TykeCompactNumber(value as dynamic) as string
+    n = 0#
+    if IsNumber(value)
+        n = value * 1#
+    end if
+    if n >= 1000000000#
+        return TykeOneDecimal(n / 1000000000#) + "B"
+    else if n >= 1000000#
+        return TykeOneDecimal(n / 1000000#) + "M"
+    else if n >= 1000#
+        return TykeOneDecimal(n / 1000#) + "K"
+    end if
+    return Int(n).ToStr()
+end function
+
+function TykeOneDecimal(n as double) as string
+    if n >= 100
+        return Int(n).ToStr()
+    end if
+    tenths = Int(n * 10 + 0.5)
+    whole = tenths \ 10
+    frac = tenths mod 10
+    if frac = 0
+        return whole.ToStr()
+    end if
+    return whole.ToStr() + "." + frac.ToStr()
+end function
+
+' The YouTube chapter title at a cursor position, or "".
+function TykeChapterAt(cursorMs as integer) as string
+    title = ""
+    for each chapter in m.tykeChapters
+        if ValidInt(chapter.startMs) <= cursorMs
+            title = ValidString(chapter.title)
+        else
+            exit for
+        end if
+    end for
+    return title
+end function
+
+'-------------------------------------------------------------------------------
+' Buttons
+'-------------------------------------------------------------------------------
+' Returns true if index is a TykeTube button (handled here).
+function TykeActivateButton(index as integer) as boolean
+    if index = PlayerCoordinatorLogic.PlayerButton.Like
+        TykeRate("like")
+    else if index = PlayerCoordinatorLogic.PlayerButton.Dislike
+        TykeRate("dislike")
+    else if index = PlayerCoordinatorLogic.PlayerButton.Comments
+        TykeOpenComments()
+    else if index = PlayerCoordinatorLogic.PlayerButton.Channel
+        TykeGoToChannel()
+    else if index = PlayerCoordinatorLogic.PlayerButton.Captions
+        TykeSetCaptions(not TykeCaptionsOn())
+        if TykeCaptionsOn()
+            TykeShowToast("Captions on")
+        else
+            TykeShowToast("Captions off")
+        end if
+    else if index = PlayerCoordinatorLogic.PlayerButton.Settings
+        TykeOpenSettings()
+    else
+        return false
+    end if
+    return true
+end function
+
+function TykeRate(action as string) as void
+    profile = m.top.profilesService.currentProfile
+    if profile = invalid or profile.type <> "youtube"
+        TykeShowToast("Sign in with a YouTube profile to like or dislike")
+        return
+    end if
+    content = m.top.content
+    if content = invalid
+        return
+    end if
+    if m.tykeRating = action
+        action = "removelike" ' pressing the same rating again removes it
+    end if
+    callback = JobSystem.CreateCallback(TykeOnRateJobDone)
+    JobSystem.QueueJob(m.jobQueue, Jobs.TykeRateJob, { videoId: content.videoId, profile: profile, action: action }, callback)
+end function
+
+function TykeOnRateJobDone(event as object) as void
+    JobSystem.UnobserveCallback(event.getRoSGNode())
+    info = event.getInfo()
+    if info.cancel = true or m.onCloseCalled = true
+        return
+    end if
+    if not info.success
+        TykeShowToast("Couldn't save your rating")
+        return
+    end if
+    action = ValidString(info.data.action)
+    if action = "like"
+        m.tykeRating = "like"
+        TykeShowToast("Liked")
+    else if action = "dislike"
+        m.tykeRating = "dislike"
+        TykeShowToast("Disliked")
+    else
+        m.tykeRating = ""
+        TykeShowToast("Rating removed")
+    end if
+end function
+
+function TykeGoToChannel() as void
+    if m.tykeChannelId = ""
+        TykeShowToast("Channel not available")
+        return
+    end if
+    if m.container.fullscreen
+        MinimizeReset()
+        VideoQueueUtils.ToggleVideoPictureInPicture(m.videoQueue)
+    end if
+    channel = InvidiousContent.ToChannelContentNode(invalid, { authorId: m.tykeChannelId })
+    ChannelUtils.Open(channel, m.appController)
+end function
+
+function TykeCaptionsOn() as boolean
+    return LCase(ValidString(m.top.globalCaptionMode)) = "on"
+end function
+
+function TykeSetCaptions(enabled as boolean) as void
+    if enabled
+        m.top.globalCaptionMode = "On"
+    else
+        m.top.globalCaptionMode = "Off"
+    end if
+end function
+
+'-------------------------------------------------------------------------------
+' Keys — called first from OnKeyEvent. Returns true when a TykeTube overlay consumed the key.
+'-------------------------------------------------------------------------------
+function TykeHandleKey(key as string, press as boolean) as boolean
+    if m.tykeDimmed = true
+        if press
+            TykeSetDim(false)
+        end if
+        return true ' the waking press does nothing else
+    end if
+    if m.tykePanel = ""
+        return false
+    end if
+    if not press
+        return true
+    end if
+    if m.tykePanel = "comments"
+        TykeCommentsKey(key)
+    else if m.tykePanel = "settings"
+        TykeSettingsKey(key)
+    else if m.tykePanel = "upnext"
+        TykeUpNextKey(key)
+    else if m.tykePanel = "more"
+        TykeMoreKey(key)
+    end if
+    return true
+end function
+
+' True for a second OK/Up/Down within 150 ms of the same key: a remote double-register, not a real press.
+function TykeIsBouncePress(key as string, press as boolean) as boolean
+    if not press or (key <> RemoteKeys.Ok and key <> RemoteKeys.Up and key <> RemoteKeys.Down)
+        return false
+    end if
+    now = m.tykeKeyClock.TotalMilliseconds()
+    bounce = (key = m.tykeLastKey and now - m.tykeLastKeyMs < 150)
+    m.tykeLastKey = key
+    m.tykeLastKeyMs = now
+    if bounce
+        LogDebug("ignored bounce press: ", key)
+    end if
+    return bounce
+end function
+
+' Called when the controls appear or focus moves between the bar and the buttons.
+function TykeMarkControlsChanged() as void
+    if m.tykeKeyClock = invalid
+        return ' before TykeInit
+    end if
+    m.tykeControlsChangedMs = m.tykeKeyClock.TotalMilliseconds()
+end function
+
+' The controls have been on screen, unchanged, long enough that a press is deliberate.
+function TykeControlsSettled() as boolean
+    return m.chromeMode = ChromeMode.Shown and m.tykeKeyClock.TotalMilliseconds() - m.tykeControlsChangedMs >= 600
+end function
+
+function TykeOpenPanel(name as string) as void
+    m.tykePanel = name
+    HideChromeNow()
+    m.autoHide.control = "stop"
+end function
+
+function TykeClosePanel() as void
+    if m.tykePanel = "comments"
+        m.tykeCommentsPanel.shown = false
+    else if m.tykePanel = "settings"
+        m.tykeSettingsSheet.shown = false
+    else if m.tykePanel = "upnext"
+        m.tykeUpNextCard.shown = false
+        m.tykeUpNextTimer.control = "stop"
+    else if m.tykePanel = "more"
+        m.tykeMorePanel.shown = false
+    end if
+    m.tykePanel = ""
+end function
+
+'-------------------------------------------------------------------------------
+' More videos & description (Down from the seek bar)
+'-------------------------------------------------------------------------------
+function TykeOpenMore() as void
+    content = m.top.content
+    if content = invalid
+        return
+    end if
+    metadata = ValidAssociativeArray(content.metadata)
+    tyke = TykeExtras(content)
+
+    related = []
+    fromChannel = []
+    recommended = metadata.recommendedVideos
+    if IsArray(recommended)
+        for each video in recommended
+            if not IsAssociativeArray(video) or ValidString(video.videoId) = ""
+                continue for
+            end if
+            if m.tykeChannelId <> "" and ValidString(video.authorId) = m.tykeChannelId
+                fromChannel.Push(video)
+            else
+                related.Push(video)
+            end if
+        end for
+    end if
+
+    ' tabs: [label, kind] — only tabs with something in them
+    m.tykeMoreTabs = []
+    if related.Count() > 0
+        m.tykeMoreTabs.Push({ label: "More videos", kind: "videos", videos: related })
+    end if
+    if fromChannel.Count() > 0
+        channelName = ValidString(tyke.channelName)
+        if channelName = ""
+            channelName = "this channel"
+        end if
+        m.tykeMoreTabs.Push({ label: "From " + channelName, kind: "videos", videos: fromChannel })
+    end if
+    if m.tykeChapters.Count() > 0
+        m.tykeMoreTabs.Push({ label: "Chapters", kind: "chapters" })
+    end if
+    m.tykeMoreTabs.Push({ label: "Description", kind: "description" })
+
+    labels = []
+    for each moreTab in m.tykeMoreTabs
+        labels.Push(moreTab.label)
+    end for
+    panel = m.tykeMorePanel
+    panel.tabs = labels
+    panel.shown = true
+    TykeShowMoreTab(0)
+    panel.focusRow = 1
+    if m.tykeMoreTabs[0].kind = "description"
+        panel.focusRow = 0
+    end if
+    TykeOpenPanel("more")
+end function
+
+function TykeShowMoreTab(index as integer) as void
+    panel = m.tykeMorePanel
+    moreTab = m.tykeMoreTabs[index]
+    m.tykeMoreTabIndex = index
+    panel.tabIndex = index
+    panel.itemIndex = 0
+    panel.showDescription = (moreTab.kind = "description")
+    panel.emptyText = ""
+    items = []
+    if moreTab.kind = "videos"
+        for each video in moreTab.videos
+            subtitle = ValidString(video.author)
+            views = ValidString(video.viewCountText)
+            if views <> ""
+                subtitle = subtitle + "  •  " + views
+            end if
+            items.Push({
+                title: ValidString(video.title)
+                subtitle: subtitle
+                thumbnail: "https://i.ytimg.com/vi/" + video.videoId + "/mqdefault.jpg"
+                badge: ValidString(video.lengthText)
+            })
+        end for
+    else if moreTab.kind = "chapters"
+        videoId = ValidString(m.top.content.videoId)
+        for each chapter in m.tykeChapters
+            items.Push({
+                title: ValidString(chapter.title)
+                subtitle: ""
+                thumbnail: "https://i.ytimg.com/vi/" + videoId + "/mqdefault.jpg"
+                badge: TykeFormatTime(ValidInt(chapter.startMs) \ 1000)
+            })
+        end for
+    else
+        description = ValidString(TykeExtras(m.top.content).description)
+        content = m.top.content
+        header = ValidString(TykeExtras(content).viewCountText)
+        published = ValidString(TykeExtras(content).publishedText)
+        if published <> ""
+            if header <> ""
+                header = header + "  •  "
+            end if
+            header = header + published
+        end if
+        if header <> ""
+            description = header + Chr(10) + Chr(10) + description
+        end if
+        if description = ""
+            description = "No description"
+        end if
+        panel.description = description
+    end if
+    panel.items = items
+end function
+
+function TykeFormatTime(totalSeconds as integer) as string
+    hours = totalSeconds \ 3600
+    minutes = (totalSeconds mod 3600) \ 60
+    seconds = totalSeconds mod 60
+    secondsText = seconds.ToStr()
+    if seconds < 10
+        secondsText = "0" + secondsText
+    end if
+    if hours > 0
+        minutesText = minutes.ToStr()
+        if minutes < 10
+            minutesText = "0" + minutesText
+        end if
+        return hours.ToStr() + ":" + minutesText + ":" + secondsText
+    end if
+    return minutes.ToStr() + ":" + secondsText
+end function
+
+' Close the panel and show the controls with the seek bar focused, where Down opened it.
+function TykeBackToControls() as void
+    TykeClosePanel()
+    SetFocusTarget(PlayerCoordinatorLogic.FocusTarget.Bar)
+    ShowChrome()
+end function
+
+function TykeMoreKey(key as string) as void
+    panel = m.tykeMorePanel
+    moreTab = m.tykeMoreTabs[m.tykeMoreTabIndex]
+    if key = RemoteKeys.Back
+        TykeClosePanel()
+        return
+    end if
+
+    if panel.focusRow = 0
+        if key = RemoteKeys.Left and m.tykeMoreTabIndex > 0
+            TykeShowMoreTab(m.tykeMoreTabIndex - 1)
+        else if key = RemoteKeys.Right and m.tykeMoreTabIndex < m.tykeMoreTabs.Count() - 1
+            TykeShowMoreTab(m.tykeMoreTabIndex + 1)
+        else if key = RemoteKeys.Up
+            TykeBackToControls()
+        else if (key = RemoteKeys.Down or key = RemoteKeys.Ok) and moreTab.kind <> "description"
+            panel.focusRow = 1
+        end if
+        return
+    end if
+
+    items = panel.items
+    if key = RemoteKeys.Up
+        ' Up from the videos goes straight back to the player controls (never lands on a card)
+        TykeBackToControls()
+    else if key = RemoteKeys.Left and panel.itemIndex = 0
+        panel.focusRow = 0 ' the tab row sits to the "left" of the first card
+    else if key = RemoteKeys.Left and panel.itemIndex > 0
+        panel.itemIndex -= 1
+    else if key = RemoteKeys.Right and panel.itemIndex < items.Count() - 1
+        panel.itemIndex += 1
+    else if key = RemoteKeys.Ok
+        index = panel.itemIndex
+        if moreTab.kind = "videos"
+            video = moreTab.videos[index]
+            TykeClosePanel()
+            VideoQueueUtils.PlayRecommended(m.videoQueue, m.invidious, video)
+        else if moreTab.kind = "chapters"
+            startMs = ValidInt(m.tykeChapters[index].startMs)
+            TykeClosePanel()
+            m.transport.ForceIdleSeek(startMs, true)
+            ApplyTransport()
+        end if
+    end if
+end function
+
+'-------------------------------------------------------------------------------
+' Comments
+'-------------------------------------------------------------------------------
+function TykeOpenComments() as void
+    if m.tykeCommentsToken = ""
+        TykeShowToast("Comments are turned off for this video")
+        return
+    end if
+    m.tykeCommentsFocus = 0
+    TykePushComments()
+    m.tykeCommentsPanel.shown = true
+    TykeOpenPanel("comments")
+    if m.tykeComments.Count() = 0 and not m.tykeCommentsLoading
+        TykeLoadComments(m.tykeCommentsToken)
+    end if
+end function
+
+function TykeLoadComments(token as string) as void
+    if token = "" or m.tykeCommentsLoading
+        return
+    end if
+    m.tykeCommentsLoading = true
+    TykePushComments()
+    m.tykeCommentsJob = JobSystem.CreateCallback(TykeOnCommentsJobDone)
+    JobSystem.QueueJob(m.jobQueue, Jobs.TykeCommentsJob, { token: token }, m.tykeCommentsJob)
+end function
+
+function TykeOnCommentsJobDone(event as object) as void
+    JobSystem.UnobserveCallback(event.getRoSGNode())
+    m.tykeCommentsJob = invalid
+    m.tykeCommentsLoading = false
+    info = event.getInfo()
+    if info.cancel = true or m.onCloseCalled = true
+        return
+    end if
+    if not info.success
+        m.tykeCommentsPanel.statusText = "Couldn't load comments"
+        return
+    end if
+    data = info.data
+    if ValidString(data.countText) <> ""
+        m.tykeCommentsCount = ValidString(data.countText)
+        ' "2,463,769 Comments" -> "2,463,769" on the button
+        m.buttonRow.commentsText = m.tykeCommentsCount.Replace(" Comments", "").Replace(" Comment", "")
+    end if
+    if IsArray(data.comments)
+        m.tykeComments.Append(data.comments)
+    end if
+    m.tykeCommentsNext = ValidString(data.nextToken)
+    TykePushComments()
+end function
+
+function TykePushComments() as void
+    panel = m.tykeCommentsPanel
+    panel.countText = m.tykeCommentsCount
+    panel.comments = m.tykeComments
+    panel.focusedIndex = m.tykeCommentsFocus
+    if m.tykeCommentsLoading and m.tykeComments.Count() = 0
+        panel.statusText = "Loading comments…"
+    else
+        panel.statusText = ""
+    end if
+end function
+
+function TykeCommentsKey(key as string) as void
+    if key = RemoteKeys.Back or key = RemoteKeys.Left
+        TykeClosePanel()
+        return
+    end if
+    count = m.tykeComments.Count()
+    if key = RemoteKeys.Down and m.tykeCommentsFocus < count - 1
+        m.tykeCommentsFocus += 1
+    else if key = RemoteKeys.Up and m.tykeCommentsFocus > 0
+        m.tykeCommentsFocus -= 1
+    end if
+    m.tykeCommentsPanel.focusedIndex = m.tykeCommentsFocus
+    if m.tykeCommentsFocus >= count - TYKE_COMMENTS_PREFETCH_MARGIN and m.tykeCommentsNext <> ""
+        nextToken = m.tykeCommentsNext
+        m.tykeCommentsNext = ""
+        TykeLoadComments(nextToken)
+    end if
+end function
+
+'-------------------------------------------------------------------------------
+' Settings sheet
+'-------------------------------------------------------------------------------
+function TykeSpeeds() as object
+    return [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
+end function
+
+function TykeSpeedLabels() as object
+    return ["0.5x", "0.75x", "Normal", "1.25x", "1.5x", "1.75x", "2x"]
+end function
+
+function TykeSleepOptions() as object
+    return ["Off", "End of video", "15 minutes", "30 minutes", "1 hour", "2 hours"]
+end function
+
+function TykeAutoplayOptions() as object
+    return ["Off", "Same channel only", "Any video"]
+end function
+
+function TykeAutoplayIndex() as integer
+    if m.preferences["playback.autoplay"] <> true
+        return 0
+    end if
+    if m.preferences["playback.autoplay_same_channel"] = false
+        return 2
+    end if
+    return 1
+end function
+
+function TykeSettingsItems() as object
+    captions = "Off"
+    if TykeCaptionsOn()
+        captions = "On"
+    end if
+    return [
+        { key: "speed", label: "Playback speed", value: TykeSpeedLabels()[m.tykeSpeedIndex] }
+        { key: "captions", label: "Captions", value: captions }
+        { key: "sleep", label: "Sleep timer", value: m.tykeSleepLabel }
+        { key: "autoplay", label: "Autoplay", value: TykeAutoplayOptions()[TykeAutoplayIndex()] }
+        { key: "dim", label: "Dim screen", value: "Off" }
+    ]
+end function
+
+function TykeOpenSettings() as void
+    sheet = m.tykeSettingsSheet
+    sheet.items = TykeSettingsItems()
+    sheet.focusedIndex = 0
+    sheet.optionsShown = false
+    sheet.shown = true
+    TykeOpenPanel("settings")
+end function
+
+function TykeSettingsKey(key as string) as void
+    sheet = m.tykeSettingsSheet
+    items = sheet.items
+    if sheet.optionsShown
+        options = sheet.options
+        if key = RemoteKeys.Back or key = RemoteKeys.Right
+            sheet.optionsShown = false
+        else if key = RemoteKeys.Down and sheet.optionFocusedIndex < options.Count() - 1
+            sheet.optionFocusedIndex += 1
+        else if key = RemoteKeys.Up and sheet.optionFocusedIndex > 0
+            sheet.optionFocusedIndex -= 1
+        else if key = RemoteKeys.Ok
+            TykeApplySetting(m.tykeSettingsOptionsKey, sheet.optionFocusedIndex)
+            sheet.optionsShown = false
+            sheet.items = TykeSettingsItems()
+        end if
+        return
+    end if
+
+    if key = RemoteKeys.Back
+        TykeClosePanel()
+    else if key = RemoteKeys.Down and sheet.focusedIndex < items.Count() - 1
+        sheet.focusedIndex += 1
+    else if key = RemoteKeys.Up and sheet.focusedIndex > 0
+        sheet.focusedIndex -= 1
+    else if key = RemoteKeys.Ok or key = RemoteKeys.Left
+        itemKey = items[sheet.focusedIndex].key
+        m.tykeSettingsOptionsKey = itemKey
+        options = []
+        checked = 0
+        if itemKey = "speed"
+            options = TykeSpeedLabels()
+            checked = m.tykeSpeedIndex
+        else if itemKey = "captions"
+            options = ["Off", "On"]
+            checked = 0
+            if TykeCaptionsOn()
+                checked = 1
+            end if
+        else if itemKey = "sleep"
+            options = TykeSleepOptions()
+            checked = 0
+            for i = 0 to options.Count() - 1
+                if options[i] = m.tykeSleepLabel
+                    checked = i
+                end if
+            end for
+        else if itemKey = "autoplay"
+            options = TykeAutoplayOptions()
+            checked = TykeAutoplayIndex()
+        else if itemKey = "dim"
+            options = ["Off", "Dim now"]
+            checked = 0
+        end if
+        sheet.options = options
+        sheet.checkedOption = checked
+        sheet.optionFocusedIndex = checked
+        sheet.optionsShown = true
+    end if
+end function
+
+function TykeApplySetting(itemKey as string, index as integer) as void
+    if itemKey = "speed"
+        TykeSetSpeed(index)
+    else if itemKey = "captions"
+        TykeSetCaptions(index = 1)
+    else if itemKey = "sleep"
+        TykeSetSleep(index)
+    else if itemKey = "dim"
+        if index = 1
+            TykeClosePanel()
+            TykeSetDim(true)
+        end if
+    else if itemKey = "autoplay"
+        m.preferences["playback.autoplay"] = (index <> 0)
+        if index <> 0
+            m.preferences["playback.autoplay_same_channel"] = (index = 1)
+        end if
+    end if
+end function
+
+function TykeSetSpeed(index as integer) as void
+    if not m.top.hasField("playbackSpeed")
+        TykeShowToast("This Roku doesn't support playback speed")
+        return
+    end if
+    m.tykeSpeedIndex = index
+    m.top.playbackSpeed = TykeSpeeds()[index]
+    ' the Video node usually applies a new speed only after a pause/resume.
+    if m.top.state = VideoState.Playing
+        m.top.control = VideoControl.Pause
+        m.top.control = VideoControl.Resume
+    end if
+end function
+
+'-------------------------------------------------------------------------------
+' Sleep timer
+'-------------------------------------------------------------------------------
+function TykeSetSleep(index as integer) as void
+    labels = TykeSleepOptions()
+    minutes = [0, 0, 15, 30, 60, 120]
+    m.tykeSleepLabel = labels[index]
+    m.tykeSleepTimer.control = "stop"
+    m.tykeSleepAtEnd = (index = 1)
+    if minutes[index] > 0
+        m.tykeSleepTimer.duration = minutes[index] * 60
+        m.tykeSleepTimer.control = "start"
+        TykeShowToast("Sleep timer: " + labels[index])
+    else if index = 1
+        TykeShowToast("Sleep timer: stops after this video")
+    else
+        TykeShowToast("Sleep timer off")
+    end if
+end function
+
+function TykeOnSleepTimer() as void
+    if m.onCloseCalled = true
+        return
+    end if
+    m.tykeSleepLabel = "Off"
+    LogInfo("Sleep timer fired -> pause")
+    if m.top.state = VideoState.Playing
+        m.top.control = VideoControl.Pause
+    end if
+    TykeShowToast("Sleep timer: paused")
+end function
+
+'-------------------------------------------------------------------------------
+' Up next — called from OnPlaybackFinished. Returns true when TykeTube took over the finish.
+'-------------------------------------------------------------------------------
+function TykeHandleFinished() as boolean
+    if m.tykeSleepAtEnd
+        m.tykeSleepAtEnd = false
+        m.tykeSleepLabel = "Off"
+        LogInfo("Sleep timer (end of video) -> close")
+        ClosePlayer()
+        return true
+    end if
+    if m.videoQueue.hasNext
+        return false ' a queued video plays as before
+    end if
+    if not m.container.fullscreen
+        return false ' minimized: autoplay as before, no card
+    end if
+    candidate = VideoQueueUtils.PickNextRecommended(m.videoQueue, m.preferences)
+    if candidate = invalid
+        return false
+    end if
+
+    m.tykeUpNextVideo = candidate
+    card = m.tykeUpNextCard
+    card.videoTitle = ValidString(candidate.title)
+    card.channelText = ValidString(candidate.author)
+    card.thumbnail = "https://i.ytimg.com/vi/" + ValidString(candidate.videoId) + "/hqdefault.jpg"
+    card.secondsLeft = TYKE_UPNEXT_SECONDS
+    card.focusedButton = 0
+    card.shown = true
+    TykeOpenPanel("upnext")
+    m.tykeUpNextTimer.control = "start"
+    return true
+end function
+
+function TykeOnUpNextTick() as void
+    if m.onCloseCalled = true or m.tykePanel <> "upnext"
+        m.tykeUpNextTimer.control = "stop"
+        return
+    end if
+    remaining = m.tykeUpNextCard.secondsLeft - 1
+    m.tykeUpNextCard.secondsLeft = remaining
+    if remaining <= 0
+        TykePlayUpNext()
+    end if
+end function
+
+function TykeUpNextKey(key as string) as void
+    card = m.tykeUpNextCard
+    if key = RemoteKeys.Left
+        card.focusedButton = 0
+    else if key = RemoteKeys.Right
+        card.focusedButton = 1
+    else if key = RemoteKeys.Ok
+        if card.focusedButton = 0
+            TykePlayUpNext()
+        else
+            TykeCancelUpNext()
+        end if
+    else if key = RemoteKeys.Back
+        TykeCancelUpNext()
+    end if
+end function
+
+function TykePlayUpNext() as void
+    candidate = m.tykeUpNextVideo
+    TykeClosePanel()
+    m.tykeUpNextVideo = invalid
+    if candidate <> invalid
+        VideoQueueUtils.PlayRecommended(m.videoQueue, m.invidious, candidate)
+    end if
+end function
+
+function TykeCancelUpNext() as void
+    TykeClosePanel()
+    m.tykeUpNextVideo = invalid
+    ClosePlayer()
+end function
+
+'-------------------------------------------------------------------------------
+' Toast
+'-------------------------------------------------------------------------------
+function TykeShowToast(text as string) as void
+    m.tykeToastLabel.text = text
+    width = Int(m.tykeToastLabel.boundingRect().width) + 48
+    m.tykeToastBg.width = width
+    m.tykeToastLabel.translation = [24, 0]
+    m.tykeToast.translation = [(1280 - width) / 2, 60]
+    m.tykeToast.visible = true
+    m.tykeToastTimer.control = "stop"
+    m.tykeToastTimer.control = "start"
+end function
+
+function TykeOnToastTimer() as void
+    m.tykeToast.visible = false
+end function
+
+' Dim screen: black over the video while the audio plays on (for music).
+function TykeSetDim(dimmed as boolean) as void
+    if m.tykeDim = invalid or m.tykeDimmed = dimmed
+        return
+    end if
+    m.tykeDimmed = dimmed
+    m.tykeDim.visible = dimmed
+    if dimmed
+        HideChromeNow()
+        content = m.top.content
+        title = ""
+        if content <> invalid
+            title = ValidString(content.title)
+        end if
+        m.tykeDimTitle.text = title
+        m.tykeDimHint.visible = true
+        m.tykeDimHintTimer.control = "start"
+    else
+        m.tykeDimHintTimer.control = "stop"
+    end if
+end function
+
+function TykeOnDimHintTimer() as void
+    m.tykeDimHint.visible = false
+end function
+
+function TykeDispose() as void
+    TykeSetDim(false)
+    TykeClosePanel()
+    m.tykeSleepTimer.control = "stop"
+    m.tykeToastTimer.control = "stop"
+    m.tykeUpNextTimer.control = "stop"
+    m.tykeSleepTimer.unobserveField("fire")
+    m.tykeToastTimer.unobserveField("fire")
+    m.tykeUpNextTimer.unobserveField("fire")
+    if m.tykeCommentsJob <> invalid
+        m.tykeCommentsJob.cancel = true
+    end if
+    if m.tykeDislikesJob <> invalid
+        m.tykeDislikesJob.cancel = true
+    end if
+end function

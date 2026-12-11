@@ -1,0 +1,37 @@
+<component name="CommentsPanel" extends="Group">
+    <!-- TykeTube comments side panel. A pure projection, like the player's other renderers: the coordinator
+         owns the keys and sets focusedIndex; this only draws. Shows a window of VISIBLE_ITEMS comments that
+         scrolls to keep the focused one on screen. -->
+    <interface>
+        <field id="comments" type="array" />
+        <field id="countText" type="string" value="" />
+        <field id="statusText" type="string" value="" /> <!-- "Loading…", errors; hidden when empty -->
+        <field id="focusedIndex" type="integer" value="0" />
+        <field id="shown" type="boolean" value="false" />
+    </interface>
+    <children>
+        <Rectangle id="dim" width="1280" height="720" color="0x000000" opacity="0.45" />
+        <Group id="slide" translation="[1280, 0]">
+            <Rectangle id="panel" width="500" height="720" color="0x161618" opacity="0.97" />
+            <Label id="title" text="Comments" translation="[28, 30]" width="300" height="34">
+                <Font role="font" uri="font:BoldSystemFontFile" size="26" />
+            </Label>
+            <Label id="count" translation="[272, 34]" width="200" height="30" horizAlign="right" color="0xAAAAAAFF">
+                <Font role="font" uri="font:SystemFontFile" size="18" />
+            </Label>
+            <Label id="subtitle" text="Top comments" translation="[28, 66]" width="400" height="24" color="0x999999FF">
+                <Font role="font" uri="font:SystemFontFile" size="16" />
+            </Label>
+            <Group id="items" translation="[14, 104]" />
+            <Label id="status" translation="[28, 300]" width="444" height="60" horizAlign="center" wrap="true" color="0xAAAAAAFF">
+                <Font role="font" uri="font:SystemFontFile" size="20" />
+            </Label>
+            <Label id="hint" text="Back  Close" translation="[28, 684]" width="444" height="22" horizAlign="right" color="0x888888FF">
+                <Font role="font" uri="font:SystemFontFile" size="15" />
+            </Label>
+        </Group>
+        <Animation id="slideIn" duration="0.25" easeFunction="outCubic">
+            <Vector2DFieldInterpolator key="[0.0, 1.0]" keyValue="[[1280, 0], [780, 0]]" fieldToInterp="slide.translation" />
+        </Animation>
+    </children>
+</component>

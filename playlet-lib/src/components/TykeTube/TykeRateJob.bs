@@ -1,0 +1,48 @@
+import "pkg:/components/ContentNode/ProfileContentAuthTokenUtils.bs"
+import "pkg:/components/Services/Innertube/Context.bs"
+import "pkg:/source/services/HttpClient.bs"
+
+' TykeTube: like / dislike / remove a rating on the signed-in YouTube profile.
+' input: { videoId, profile, action: "like" | "dislike" | "removelike" }.
+' Only a YouTube (not Invidious) profile can rate: the job errors with "not-youtube" otherwise.
+@job("TykeRateJob")
+function ExecuteJob() as void
+    input = JobGetInput()
+    videoId = ValidString(input.videoId)
+    profile = input.profile
+    action = ValidString(input.action)
+    if videoId = "" or profile = invalid or (action <> "like" and action <> "dislike" and action <> "removelike")
+        JobError("bad input")
+        return
+    end if
+    if profile.type <> "youtube"
+        JobError("not-youtube")
+        return
+    end if
+
+    auth = ProfileContentAuthTokenUtils.EnsureFreshAccessToken(profile)
+    if auth.state <> ProfileContentAuthTokenUtils.AccessTokenState.Ok
+        JobError("not-signed-in")
+        return
+    end if
+
+    deviceInfo = CreateObject("roDeviceInfo")
+    payload = {
+        "context": Innertube.CreateContext(Innertube.ClientType.Tv, deviceInfo)
+        "target": { "videoId": videoId }
+    }
+    request = HttpClient.Post("https://www.youtube.com/youtubei/v1/like/" + action + "?prettyPrint=false").JsonBody(payload)
+    request.Headers(Innertube.CreateHeaders(Innertube.ClientType.Tv))
+    request.Header("Authorization", "Bearer " + auth.token)
+    if not StringUtils.IsNullOrEmpty(auth.activeIdentifyToken)
+        request.Header("X-Goog-Pageid", auth.activeIdentifyToken)
+    end if
+    request.Cancellation(JobGetCancellation())
+
+    response = request.Await()
+    if not response.IsSuccess()
+        JobError(response.ErrorMessage())
+        return
+    end if
+    JobSuccessData({ action: action })
+end function

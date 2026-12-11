@@ -9,10 +9,13 @@
     <children>
         <Rectangle
             id="background"
-            width="350"
-            height="196"
-            color="0xd1d1d1"
-            opacity="0.8" />
+            width="262"
+            height="147"
+            color="0x2A2A2AFF" />
+        <Poster
+            width="262"
+            height="147"
+            uri="pkg:/images/card-corners.png" />
 
         <Animation
             id="loadingAnimation"
@@ -23,7 +26,7 @@
             <ColorFieldInterpolator
                 id="colorInterpolator"
                 key="[0.0, 0.5, 1.0]"
-                keyValue="[0xd1d1d1ff, 0x7d7d7dff, 0xd1d1d1ff]"
+                keyValue="[0x2A2A2AFF, 0x3A3A3AFF, 0x2A2A2AFF]"
                 fieldToInterp="background.color" />
         </Animation>
     </children>

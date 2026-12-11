@@ -1,0 +1,4 @@
+function Init()
+    m.top.showChips = false
+    m.top.feedFile = "libpkg:/config/music_layout.yaml"
+end function

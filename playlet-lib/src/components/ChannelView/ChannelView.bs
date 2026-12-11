@@ -1,3 +1,4 @@
+import "pkg:/components/TykeTube/TykeTheme.bs"
 import "pkg:/components/ContentNode/ProfileContentAuthTokenUtils.types.bs"
 import "pkg:/components/ContextMenu/ContextMenuUtils.bs"
 import "pkg:/components/Dialog/DialogUtils.bs"
@@ -13,6 +14,7 @@ import "pkg:/source/utils/StringUtils.bs"
 import "pkg:/source/utils/Types.bs"
 
 function Init()
+    m.top.findNode("tykeBg").color = TykeTheme.Background()
     m.container = m.top.findNode("container")
     m.scrollAnimation = m.top.findNode("scrollAnimation")
     m.containerTranslation = m.scrollAnimation.findNode("containerTranslation")

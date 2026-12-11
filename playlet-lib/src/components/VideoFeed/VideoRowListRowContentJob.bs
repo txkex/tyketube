@@ -94,6 +94,20 @@ function ExecuteJob() as void
                 end if
             end for
 
+            ' TykeTube: the history row is "Continue watching": keep only videos stopped part-way
+            ' (falls back to the full history when nothing is part-watched, rather than an empty row).
+            if feedSource.id = "inv_auth_history"
+                inProgress = []
+                for each itemNode in itemNodes
+                    if itemNode.hasField("percentDurationWatched") and itemNode.percentDurationWatched > 0 and itemNode.percentDurationWatched < 95
+                        inProgress.Push(itemNode)
+                    end if
+                end for
+                if inProgress.Count() > 0
+                    itemNodes = inProgress
+                end if
+            end if
+
             RemovePlaceHolderItems(feedContentNode)
 
             addedItemCount = 0

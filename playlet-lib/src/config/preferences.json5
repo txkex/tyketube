@@ -1,13 +1,51 @@
 [
   {
+    displayText: "Appearance",
+    key: "appearance",
+    description: "Theme and background",
+    children: [
+      {
+        displayText: "Theme",
+        key: "appearance.theme",
+        description: "Colours for the app",
+        type: "radio",
+        defaultValue: "midnight",
+        rokuComponent: "ThemePickerControl",
+        options: [
+          { displayText: "Midnight", value: "midnight" },
+          { displayText: "Ocean", value: "ocean" },
+          { displayText: "Aurora", value: "aurora" },
+          { displayText: "Sunset", value: "sunset" },
+          { displayText: "Northern Lights", value: "northern" },
+          { displayText: "Dreamy", value: "dreamy" },
+          { displayText: "Retrowave", value: "retro" },
+        ],
+      },
+      {
+        displayText: "Animated background",
+        key: "appearance.animated_background",
+        description: "Moving background behind the menus",
+        type: "boolean",
+        defaultValue: true,
+      },
+    ],
+  },
+  {
     displayText: "Playback",
     key: "playback",
-    description: "Playback preferences",
+    description: "Video playback",
     children: [
       {
         displayText: "Autoplay",
         key: "playback.autoplay",
-        description: "When you finish a video, another plays automatically",
+        description: "Play another video when one ends",
+        type: "boolean",
+        defaultValue: true,
+      },
+      {
+        displayText: "Autoplay: same channel only",
+        key: "playback.autoplay_same_channel",
+        description: "Only autoplay videos from the same channel",
         type: "boolean",
         defaultValue: true,
       },
@@ -30,7 +68,7 @@
       {
         displayText: "Disable auto-dubbed audio",
         key: "playback.disable_auto_dubbed",
-        description: "Remove AI-generated dubbed audio tracks.",
+        description: "Skip AI-dubbed audio",
         type: "boolean",
         defaultValue: false,
       },
@@ -39,17 +77,17 @@
   {
     displayText: "Backend",
     key: "backend",
-    description: "Backend preferences",
+    description: "Where videos come from",
     children: [
       {
         displayText: "Selected backend",
         key: "backend.selected",
-        description: "The backend used for browsing and playing videos.",
+        description: "The service used to find and play videos",
         type: "radio",
         defaultValue: "playlet",
         options: [
           {
-            displayText: "Playlet (local)",
+            displayText: "Built-in",
             value: "playlet",
           },
           {
@@ -63,12 +101,12 @@
   {
     displayText: "Content Feed",
     key: "content_feed",
-    description: "Feed preferences",
+    description: "Home feed",
     children: [
       {
         displayText: "Disable Shorts",
         key: "content_feed.disable_shorts",
-        description: "Disable short videos.",
+        description: "Hide Shorts",
         type: "boolean",
         defaultValue: false,
       },
@@ -77,26 +115,26 @@
   {
     displayText: "Invidious",
     key: "invidious",
-    description: "Invidious preferences",
+    description: "Invidious server",
     children: [
       {
         displayText: "Instance",
         key: "invidious.instance",
-        description: "Invidious instance to use. Example: https://example.com. Find more instances at %INVIDIOUS_PUBLIC_INSTANCES%",
+        description: "Your Invidious server. Find one at %INVIDIOUS_PUBLIC_INSTANCES%",
         type: "string",
         visibility: "web",
       },
       {
         displayText: "Instance",
         key: "invidious.instance",
-        description: "Invidious instance to use. Example: https://example.com",
+        description: "Your Invidious server address",
         visibility: "tv",
         rokuComponent: "InvidiousInstanceControl",
       },
       {
         displayText: "Proxy videos",
         key: "invidious.proxy_videos",
-        description: "Proxy videos through the Invidious server. This is useful if videos are geoblocked.",
+        description: "Stream through the Invidious server (helps with region blocks)",
         type: "radio",
         defaultValue: "if_needed",
         options: [
@@ -119,26 +157,26 @@
   {
     displayText: "SponsorBlock",
     key: "sponsorblock",
-    description: "SponsorBlock preferences",
+    description: "Skip sponsors and intros",
     children: [
       {
         displayText: "Enabled",
         key: "sponsorblock.enabled",
-        description: "Enable SponsorBlock",
+        description: "Skip sponsor segments",
         type: "boolean",
         defaultValue: true,
       },
       {
         displayText: "Show notifications",
         key: "sponsorblock.show_notifications",
-        description: "Show notifications when a segment is skipped",
+        description: "Show a message when skipping",
         type: "boolean",
         defaultValue: true,
       },
       {
         displayText: "Categories",
         key: "sponsorblock.categories",
-        description: "Configure which segments to skip",
+        description: "Choose what to skip",
         type: "assocarray",
         visibility: "tv",
         rokuComponent: "SponsorBlockCategoriesControl",
@@ -180,7 +218,7 @@
       {
         displayText: "Categories",
         key: "sponsorblock.categories",
-        description: "Configure which segments to skip",
+        description: "Choose what to skip",
         visibility: "web",
         svelteComponent: "SponsorBlockCategoriesControl",
       },
@@ -189,7 +227,7 @@
   {
     displayText: "Search History",
     key: "search_history",
-    description: "Search history preferences",
+    description: "Saved searches",
     children: [
       {
         displayText: "Enable search history",
@@ -201,14 +239,14 @@
       {
         displayText: "Clear search history",
         key: "search_history.clear_search_history",
-        description: "Clear search history from Playlet. This affects the search suggestions. This does not affect the watch history on Invidious.",
+        description: "Delete your saved searches",
         visibility: "web",
         svelteComponent: "ClearSearchHistoryControl",
       },
       {
         displayText: "Clear search history",
         key: "search_history.clear_search_history",
-        description: "Clear search history from Playlet. This affects the search suggestions. This does not affect the watch history on Invidious.",
+        description: "Delete your saved searches",
         visibility: "tv",
         rokuComponent: "ClearSearchHistoryControl",
       },
@@ -217,7 +255,7 @@
         // it can be refactored into "search" later.
         displayText: "Search keyboard language",
         key: "search.keyboard_language",
-        description: "Preferred language for the on-screen keyboard.",
+        description: "Keyboard language",
         // This preference is not visible in the settings, but is used
         // in the search keyboard component.
         visibility: "off",
@@ -237,12 +275,12 @@
   {
     displayText: "Miscellaneous",
     key: "misc",
-    description: "Misc. preferences",
+    description: "Other options",
     children: [
       {
         displayText: "Edit home screen",
         key: "misc.home_screen_layout",
-        description: "Enable/disable and reorder sections on the home screen",
+        description: "Choose and order the rows on Home",
         type: "array",
         defaultValue: [
           {
@@ -280,16 +318,30 @@
       {
         displayText: "Edit home screen",
         key: "misc.home_screen_layout",
-        description: "Enable/disable and reorder sections on the home screen",
+        description: "Choose and order the rows on Home",
         visibility: "web",
         svelteComponent: "EditHomeScreenControl",
       },
       {
         displayText: "Queue notifications",
         key: "misc.queue_notifications",
-        description: "Show a notification when a video is added to the queue",
+        description: "Show a message when a video is queued",
         type: "boolean",
         defaultValue: true,
+      },
+      {
+        displayText: "Clear cache",
+        key: "dev.clear_cache",
+        description: "Fixes stuck or missing content",
+        visibility: "web",
+        svelteComponent: "ClearCacheControl",
+      },
+      {
+        displayText: "Clear cache",
+        key: "dev.clear_cache",
+        description: "Fixes stuck or missing content",
+        visibility: "tv",
+        rokuComponent: "ClearCacheControl",
       },
     ],
   },
@@ -297,27 +349,14 @@
     displayText: "Developer",
     key: "dev",
     description: "Developer preferences",
+    visibility: "off",
     children: [
       {
-        displayText: "Playlet Library version",
+        displayText: "TykeTube Library version",
         key: "dev.playlet_lib_version",
-        description: "The version of Playlet Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.",
+        description: "The version of TykeTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.",
         visibility: "web",
         svelteComponent: "PlayletLibVersionControl",
-      },
-      {
-        displayText: "Clear cache",
-        key: "dev.clear_cache",
-        description: "Clear cache from cachefs: and tmp:",
-        visibility: "web",
-        svelteComponent: "ClearCacheControl",
-      },
-      {
-        displayText: "Clear cache",
-        key: "dev.clear_cache",
-        description: "Clear cache from cachefs: and tmp:",
-        visibility: "tv",
-        rokuComponent: "ClearCacheControl",
       },
       {
         displayText: "Mint PoToken",
@@ -336,9 +375,40 @@
       {
         displayText: "Enable Diagnostics",
         key: "dev.diagnostics.enabled",
-        description: "Help improve Playlet by enabling diagnostics. This will send anonymous diagnotics data to the developer.",
+        description: "Send anonymous diagnostics data to the Playlet developer (TykeTube is built on Playlet).",
         type: "boolean",
-        defaultValue: true,
+        defaultValue: false,
+      },
+    ],
+  },
+  {
+    displayText: "Remote & app info",
+    key: "tyke_more",
+    description: "Phone remote and app info",
+    children: [
+      {
+        displayText: "Phone remote",
+        key: "tyke_more.remote",
+        description: "Control TykeTube from your phone",
+        visibility: "tv",
+        rokuComponent: "OpenScreenControl",
+        screenName: "RemoteScreen",
+      },
+      {
+        displayText: "App info",
+        key: "tyke_more.info",
+        description: "Version details",
+        visibility: "tv",
+        rokuComponent: "OpenScreenControl",
+        screenName: "AppInfoScreen",
+      },
+      {
+        displayText: "Credits",
+        key: "tyke_more.credits",
+        description: "Who made TykeTube",
+        visibility: "tv",
+        rokuComponent: "OpenScreenControl",
+        screenName: "CreditsScreen",
       },
     ],
   },

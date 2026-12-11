@@ -7,6 +7,9 @@ trending:
       type:
         - Livestreams
         - Gaming
+        - Music
+    shelf:
+      type: string
     region:
       type: "#ISO3166"
       default: GetUserCountryCode
@@ -198,6 +201,19 @@ watch_history:
 # Recommended is not a thing for Invidious, but we can use
 # /api/v1/popular?recommended=true and handle it in Playlet
 # backend. Invidious will just ignore the query param.
+# TykeTube: personalised music from the TV app's Music page (handled by the TykeTube backend).
+auth_music_recommended:
+  title: Recommended music
+  url: /api/v1/popular
+  authenticated: true
+  queryParams:
+    recommended:
+      type: boolean
+      default: true
+    music:
+      type: boolean
+      default: true
+
 auth_recommended:
   title: Recommended
   url: /api/v1/popular

@@ -9,29 +9,29 @@
     </interface>
     <children>
         <LayoutGroup
-            itemSpacings="[24,5,5]">
+            itemSpacings="[14,4,2]">
 
             <CirclePoster
                 id="thumbnail"
-                width="196"
-                height="196"
+                width="147"
+                height="147"
                 failedBitmapUri="pkg:/images/thumbnail-missing.jpg" />
 
             <Label
                 id="authorLabel"
-                width="196"
+                width="147"
                 maxLines="2"
                 wrap="true"
                 font="font:SmallestBoldSystemFont" />
             <Label
                 id="subCountLabel"
-                width="196"
+                width="147"
                 maxLines="2"
                 wrap="true"
                 font="font:SmallestSystemFont" />
             <Label
                 id="handleLabel"
-                width="196"
+                width="147"
                 height="25"
                 font="font:SmallestSystemFont" />
         </LayoutGroup>

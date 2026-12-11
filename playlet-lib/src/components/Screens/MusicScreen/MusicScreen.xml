@@ -1,0 +1,8 @@
+<component name="MusicScreen" extends="HomeScreen">
+    <!-- TykeTube Music tab: the home screen's rows, fed from YouTube's Music channel (config/music_layout.yaml). -->
+    <children>
+        <Label id="musicTitle" text="Music" translation="[1012, 22]" width="200" height="32" horizAlign="right" vertAlign="center" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="22" />
+        </Label>
+    </children>
+</component>

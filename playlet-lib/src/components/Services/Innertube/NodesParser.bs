@@ -305,8 +305,11 @@ namespace Innertube
         return nodeData["content"]
     end function
 
-    function ParseRichShelfRenderer(nodeData as object, _context as object) as object
-        ' TODO: handle richShelfRenderer.title
+    function ParseRichShelfRenderer(nodeData as object, context as object) as object
+        ' TykeTube: the Music page needs each shelf as its own feed (opt-in, so other pages are unchanged).
+        if context.splitShelves = true
+            StartNewFeed(ParseText(nodeData["title"]), context)
+        end if
         return nodeData["contents"]
     end function
 

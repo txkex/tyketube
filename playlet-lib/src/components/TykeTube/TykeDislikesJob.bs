@@ -1,0 +1,28 @@
+import "pkg:/source/services/HttpClient.bs"
+
+' TykeTube: estimated dislike count from the Return YouTube Dislike API (YouTube hides the real number).
+' input: { videoId }. output: { dislikes } (integer, -1 when unknown).
+@job("TykeDislikesJob")
+function ExecuteJob() as void
+    input = JobGetInput()
+    videoId = ValidString(input.videoId)
+    if videoId = ""
+        JobError("No videoId")
+        return
+    end if
+
+    request = HttpClient.Get("https://returnyoutubedislikeapi.com/votes?videoId=" + videoId)
+    request.Cancellation(JobGetCancellation())
+    response = request.Await()
+    if not response.IsSuccess()
+        JobError(response.ErrorMessage())
+        return
+    end if
+
+    json = response.Json()
+    dislikes = -1
+    if IsAssociativeArray(json) and IsNumber(json.dislikes)
+        dislikes = Int(json.dislikes)
+    end if
+    JobSuccessData({ dislikes: dislikes })
+end function

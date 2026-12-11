@@ -1,0 +1,32 @@
+<component name="TykeBackgroundFx" extends="Group" includes="AutoBind">
+    <!-- TykeTube extra background effects, layered over TykeBackground (which stays as it is):
+         aurora curtains along the top, a few big soft bokeh circles, a retro horizon with a moving grid floor.
+         Same rules as TykeBackground: follows the theme, stops while a video is full screen or when turned off. -->
+    <interface>
+        <field id="preferences" type="node" bind="/Preferences" />
+        <field id="videoContainer" type="node" bind="/VideoContainer" />
+    </interface>
+    <children>
+        <!-- aurora: two tinted copies of one tileable curtain image, sliding at different speeds -->
+        <Poster id="aurora1" uri="pkg:/images/tyke-aurora.png" width="2560" height="320" translation="[0, -20]" opacity="0.4" />
+        <Poster id="aurora2" uri="pkg:/images/tyke-aurora.png" width="2560" height="320" translation="[-640, 20]" opacity="0.3" />
+        <Group id="bokeh" />
+        <!-- horizon: glow + floor; floor lines are built in code -->
+        <Group id="horizon" translation="[0, 470]" opacity="0.45">
+            <Poster id="horizonGlow" uri="pkg:/images/tyke-glow.png" width="1600" height="220" translation="[-160, -110]" opacity="0.8" />
+            <Poster id="grid" uri="pkg:/images/tyke-grid.png" width="1280" height="250" opacity="0.5" />
+            <Group id="floorLines" />
+        </Group>
+        <Animation id="auroraAnim1" duration="40" repeat="true" easeFunction="linear">
+            <Vector2DFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[[0, -20], [-640, -6], [-1280, -20]]" fieldToInterp="aurora1.translation" />
+            <FloatFieldInterpolator key="[0.0, 0.3, 0.6, 1.0]" keyValue="[0.4, 0.55, 0.3, 0.4]" fieldToInterp="aurora1.opacity" />
+        </Animation>
+        <Animation id="auroraAnim2" duration="28" repeat="true" easeFunction="linear">
+            <Vector2DFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[[-1280, 20], [-640, 34], [0, 20]]" fieldToInterp="aurora2.translation" />
+            <FloatFieldInterpolator key="[0.0, 0.4, 0.7, 1.0]" keyValue="[0.3, 0.15, 0.4, 0.3]" fieldToInterp="aurora2.opacity" />
+        </Animation>
+        <Animation id="horizonAnim" duration="8" repeat="true" easeFunction="linear">
+            <FloatFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[0.8, 0.55, 0.8]" fieldToInterp="horizonGlow.opacity" />
+        </Animation>
+    </children>
+</component>

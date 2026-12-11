@@ -1,0 +1,33 @@
+<component name="MorePanel" extends="Group">
+    <!-- TykeTube "More videos & description" bottom sheet (Down from the seek bar). Pure projection: the
+         coordinator owns keys + state. focusRow 0 = the tab chips, 1 = the cards. items: [{ title, subtitle,
+         thumbnail, badge }]; description replaces the cards on the Description tab. -->
+    <interface>
+        <field id="shown" type="boolean" value="false" />
+        <field id="tabs" type="array" />
+        <field id="tabIndex" type="integer" value="0" />
+        <field id="focusRow" type="integer" value="1" />
+        <field id="items" type="array" />
+        <field id="itemIndex" type="integer" value="0" />
+        <field id="description" type="string" value="" />
+        <field id="showDescription" type="boolean" value="false" />
+        <field id="emptyText" type="string" value="" />
+    </interface>
+    <children>
+        <Rectangle width="1280" height="720" color="#000000FF" opacity="0.45" />
+        <Group id="sheet" translation="[0, 720]">
+            <Rectangle width="1280" height="470" color="#0F0F0FF5" />
+            <Group id="tabsGroup" translation="[68, 28]" />
+            <Group id="cardsGroup" translation="[68, 96]" />
+            <Label id="description" translation="[68, 96]" width="1144" height="330" wrap="true" maxLines="11" color="#DDDDDDFF">
+                <Font role="font" uri="font:SystemFontFile" size="19" />
+            </Label>
+            <Label id="empty" translation="[68, 180]" width="1144" height="40" horizAlign="center" color="#999999FF">
+                <Font role="font" uri="font:SystemFontFile" size="20" />
+            </Label>
+        </Group>
+        <Animation id="slideUp" duration="0.25" easeFunction="outCubic">
+            <Vector2DFieldInterpolator key="[0.0, 1.0]" keyValue="[[0, 720], [0, 250]]" fieldToInterp="sheet.translation" />
+        </Animation>
+    </children>
+</component>

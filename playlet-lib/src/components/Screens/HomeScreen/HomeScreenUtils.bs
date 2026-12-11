@@ -13,6 +13,9 @@ namespace HomeScreenUtils
             end for
         end for
 
+        if preferences = invalid
+            return feed ' TykeTube: the raw layout, ignoring the user's enabled/disabled sections
+        end if
         homeLayout = preferences["misc.home_screen_layout"]
         if not IsArray(homeLayout) or homeLayout.Count() = 0
             return feed

@@ -1,0 +1,52 @@
+' TykeTube themes: background colour, three glow colours and the accent (progress bars, NEW badges,
+' menu highlight). Colours stay broadcast-safe (every channel 0x16..0xEB) for the Roku lint rules.
+namespace TykeTheme
+
+    function Names() as object
+        return ["midnight", "ocean", "aurora", "sunset", "northern", "dreamy", "retro"]
+    end function
+
+    function Get(name as dynamic) as object
+        themes = {
+            "midnight": { background: "#161616FF", glow1: "#B0161FFF", glow2: "#3A1A60FF", glow3: "#5A1A2AFF", accent: "#E5162AFF" }
+            "ocean": { background: "#16202CFF", glow1: "#165A8AFF", glow2: "#167A7AFF", glow3: "#1A2F7AFF", accent: "#2FB6EBFF" }
+            "aurora": { background: "#161C1EFF", glow1: "#1F8A5AFF", glow2: "#5A2A9AFF", glow3: "#166A6AFF", accent: "#4BE08AFF" }
+            "sunset": { background: "#221616FF", glow1: "#C24116FF", glow2: "#9D174DFF", glow3: "#7A2A16FF", accent: "#EB8A3DFF" }
+            ' newer themes, each with an extra moving effect (drawn by TykeBackgroundFx)
+            "northern": { background: "#16181EFF", glow1: "#16505AFF", glow2: "#4A2A8AFF", glow3: "#163A4AFF", accent: "#5AD8C8FF", fx: "aurora" }
+            "dreamy": { background: "#1C1622FF", glow1: "#7A2A6AFF", glow2: "#3A2A7AFF", glow3: "#6A3A5AFF", accent: "#EB8AC8FF", fx: "bokeh" }
+            "retro": { background: "#1A1628FF", glow1: "#9D1A8AFF", glow2: "#2A1A7AFF", glow3: "#5A1A6AFF", accent: "#EB3DB0FF", fx: "horizon" }
+        }
+        theme = themes[LCase(ValidStringOrEmpty(name))]
+        if theme = invalid
+            theme = themes["midnight"]
+        end if
+        return theme
+    end function
+
+    function ValidStringOrEmpty(value as dynamic) as string
+        if GetInterface(value, "ifString") <> invalid
+            return value
+        end if
+        return ""
+    end function
+
+    ' The theme background colour, for full-screen views drawn over the backdrop.
+    function Background() as string
+        color = m.global.tykeBackground
+        if GetInterface(color, "ifString") = invalid or color = ""
+            return "#161616FF"
+        end if
+        return color
+    end function
+
+    ' The accent for cells and other components without access to Preferences.
+    function Accent() as string
+        accent = m.global.tykeAccent
+        if GetInterface(accent, "ifString") = invalid or accent = ""
+            return "#E5162AFF"
+        end if
+        return accent
+    end function
+
+end namespace

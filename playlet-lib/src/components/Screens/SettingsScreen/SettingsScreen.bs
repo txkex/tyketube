@@ -1,86 +1,129 @@
 import "pkg:/components/Navigation/Navigation.bs"
-import "pkg:/components/Navigation/ScrollTo.bs"
 import "pkg:/source/utils/FocusManagement.bs"
 import "pkg:/source/utils/RemoteKeys.bs"
 import "pkg:/source/utils/Types.bs"
 
 function Init()
     m.top.focusable = true
-    m.container = m.top.findNode("Container")
-    m.scrollAnimation = m.top.findNode("scrollAnimation")
-    m.scrollAnimationInterpolator = m.scrollAnimation.findNode("scrollAnimationInterpolator")
+    m.container = m.top.findNode("container")
+    m.tabsGroup = m.top.findNode("tabs")
+    m.paneTitle = m.top.findNode("paneTitle")
+    m.categories = []
+    m.selectedCategory = -1
+    ' the visible part of the options pane, in screen coordinates
     m.viewport = {
-        x: 115
-        y: 50
-        width: 1920
-        height: 620
+        x: 390
+        y: 186
+        width: 830
+        height: 488
     }
 end function
 
 function OnNodeReady()
-    startX = 115
-    startY = 100
-
-    controlsX = 435
-
-    categorySpacing = 50
-    controlSpacing = 25
+    controlsX = 420
+    controlsY = 192
+    controlSpacing = 22
 
     model = m.preferences.prefsModel
-    previousCategory = invalid
-    previousControl = invalid
+    previousTab = invalid
     for each item in model
-        container = m.container.createChild("Group")
-        category = CreateCategoryNode(item, container, startX, startY)
-        if m.firstCategory = invalid
-            m.firstCategory = category.node
-            m.currentNavigtionNode = m.firstCategory
+        if item.visibility = "off" or item.visibility = "web"
+            continue for ' hidden sections (e.g. Developer)
         end if
-        if previousCategory <> invalid
-            SetNavigation(previousCategory.node, RemoteKeys.Down, category.node)
-            SetNavigation(category.node, RemoteKeys.Up, previousCategory.node)
-        end if
-        controls = CreateControls(item, container, startX + controlsX, startY, controlSpacing)
+        index = m.categories.Count()
+        tabNode = m.tabsGroup.createChild("TykeSettingsTab")
+        tabNode.displayText = Tr(item.displayText)
+        tabNode.translation = [0, index * 48]
 
+        group = m.container.createChild("Group")
+        group.visible = false
+        controls = CreateControls(item, group, controlsX, controlsY, controlSpacing)
+        nodes = []
         if controls <> invalid
-            if controls.nodes.Count() > 0
-                SetNavigation(category.node, RemoteKeys.Right, controls.nodes[0])
-            end if
-
-            for each control in controls.nodes
-                SetNavigation(control, RemoteKeys.Left, category.node)
-
-                if previousControl <> invalid
-                    SetNavigation(previousControl, RemoteKeys.Down, control)
-                    SetNavigation(control, RemoteKeys.Up, previousControl)
-                end if
-
-                previousControl = control
-            end for
+            nodes = controls.nodes
         end if
 
-        categoryRect = category.rect
-        controlsRect = controls.rect
+        m.categories.Push({ tabNode: tabNode, group: group, controls: nodes, title: Tr(item.displayText) })
 
-        maxHeight = categoryRect.height > controlsRect.height ? categoryRect.height : controlsRect.height
-        startY += maxHeight + categorySpacing
-        previousCategory = category
+        if previousTab <> invalid
+            SetNavigation(previousTab, RemoteKeys.Down, tabNode)
+            SetNavigation(tabNode, RemoteKeys.Up, previousTab)
+        end if
+        if nodes.Count() > 0
+            SetNavigation(tabNode, RemoteKeys.Right, nodes[0])
+        end if
+        previousControl = invalid
+        for each control in nodes
+            SetNavigation(control, RemoteKeys.Left, tabNode)
+            if previousControl <> invalid
+                SetNavigation(previousControl, RemoteKeys.Down, control)
+                SetNavigation(control, RemoteKeys.Up, previousControl)
+            end if
+            previousControl = control
+        end for
+        previousTab = tabNode
     end for
+
+    if m.categories.Count() > 0
+        m.firstCategory = m.categories[0].tabNode
+        m.currentNavigtionNode = m.firstCategory
+        SelectCategory(0)
+    end if
 
     SetNavigation(invalid, RemoteKeys.Back, m.navBar)
     SetNavigation(invalid, RemoteKeys.Left, m.navBar)
 end function
 
-function CreateCategoryNode(item as object, container as object, startX as integer, startY as integer) as object
-    node = container.createChild("SettingCategory")
-    node.maxWidth = 440
-    node.translation = [startX, startY]
-    node.displayText = Tr(item.displayText)
-    node.description = Tr(item.description)
-    return {
-        node: node
-        rect: node.boundingRect()
-    }
+' Show category index's options in the pane.
+function SelectCategory(index as integer) as void
+    if index = m.selectedCategory
+        return
+    end if
+    if m.selectedCategory >= 0
+        m.categories[m.selectedCategory].group.visible = false
+        m.categories[m.selectedCategory].tabNode.selected = false
+    end if
+    m.selectedCategory = index
+    category = m.categories[index]
+    category.group.visible = true
+    category.group.translation = [0, 0]
+    category.tabNode.selected = true
+    m.paneTitle.text = category.title
+end function
+
+' Shift the options group so control sits fully inside the pane.
+function ScrollIntoView(group as object, control as object) as void
+    rect = control.boundingRect() ' in the group's coordinates
+    offset = group.translation[1]
+    top = rect.y + offset
+    bottom = top + rect.height
+    if top < m.viewport.y or rect.height > m.viewport.height
+        ' too tall to fit: show its top, where focus starts
+        offset += m.viewport.y - top
+    else if bottom > m.viewport.y + m.viewport.height
+        offset -= bottom - (m.viewport.y + m.viewport.height)
+    end if
+    if offset > 0
+        offset = 0
+    end if
+    group.translation = [0, offset]
+end function
+
+' After focus moves: a tabNode shows its options; a control scrolls into view inside the pane.
+function OnNavigated(node as object) as void
+    for i = 0 to m.categories.Count() - 1
+        category = m.categories[i]
+        if category.tabNode.isSameNode(node)
+            SelectCategory(i)
+            return
+        end if
+        for each control in category.controls
+            if control.isSameNode(node)
+                ScrollIntoView(category.group, control)
+                return
+            end if
+        end for
+    end for
 end function
 
 function CreateControls(item as object, container as object, startX as integer, startY as integer, controlSpacing as integer) as object
@@ -164,6 +207,11 @@ function CreateRadioControl(item as object, container as object) as object
     node.displayText = Tr(item.displayText)
     node.description = Tr(item.description)
     node.options = item.options
+    ' long lists scroll inside themselves instead of running off the bottom of the pane
+    list = node.findNode("RadioButtonList")
+    if list <> invalid and IsArray(item.options) and item.options.Count() > 6
+        list.numRows = 6
+    end if
     return node
 end function
 
@@ -195,17 +243,29 @@ function CreateRokuComponent(item as object, container as object) as object
     if node.hasField("description")
         node.description = Tr(item.description)
     end if
+    if node.hasField("screenName") and IsString(item.screenName)
+        node.screenName = item.screenName ' TykeTube: OpenScreenControl's target
+    end if
     return node
 end function
 
 function OnKeyEvent(key as string, press as boolean) as boolean
+    ' Back inside the options pane returns to the category list first (then the side menu)
+    if press and key = RemoteKeys.Back and m.selectedCategory >= 0
+        tabNode = m.categories[m.selectedCategory].tabNode
+        if not tabNode.hasFocus()
+            NodeSetFocus(tabNode, true)
+            m.currentNavigtionNode = tabNode
+            return true
+        end if
+    end if
     navigation = NavigationKeyHandler(key, press)
     if navigation.handled
         m.currentNavigtionNode = navigation.node
         if m.currentNavigtionNode.isSameNode(m.navBar)
             m.currentNavigtionNode = m.firstCategory
         end if
-        ScrollTo(m.viewport, m.container, m.currentNavigtionNode.getParent(), m.scrollAnimation, m.scrollAnimationInterpolator)
+        OnNavigated(m.currentNavigtionNode)
         return true
     end if
     return false
@@ -217,5 +277,5 @@ function OnFocusChange() as void
     end if
 
     NodeSetFocus(m.currentNavigtionNode, true)
-    ScrollTo(m.viewport, m.container, m.currentNavigtionNode.getParent(), m.scrollAnimation, m.scrollAnimationInterpolator)
+    OnNavigated(m.currentNavigtionNode)
 end function

@@ -1,0 +1,18 @@
+import "pkg:/source/utils/Types.bs"
+
+function Init()
+    m.top.visible = false
+    m.heading = m.top.findNode("heading")
+    m.playNow = m.top.findNode("playNow")
+    m.cancel = m.top.findNode("cancel")
+    m.top.ObserveField("shown", FuncName(Repaint))
+    m.top.ObserveField("secondsLeft", FuncName(Repaint))
+    m.top.ObserveField("focusedButton", FuncName(Repaint))
+end function
+
+function Repaint() as void
+    m.top.visible = m.top.shown
+    m.heading.text = "Up next in " + m.top.secondsLeft.ToStr()
+    m.playNow.focused = (m.top.focusedButton = 0)
+    m.cancel.focused = (m.top.focusedButton = 1)
+end function

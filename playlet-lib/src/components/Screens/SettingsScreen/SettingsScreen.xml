@@ -4,17 +4,17 @@
         <field id="preferences" type="node" bind="/Preferences" />
     </interface>
     <children>
-        <Group id="container">
-            <Animation
-                id="scrollAnimation"
-                duration="0.3">
-                <Vector2DFieldInterpolator
-                    id="scrollAnimationInterpolator"
-                    key="[ 0.0, 0.5, 1.0 ]"
-                    keyValue="[ [0.0,0.0], [0.0,-160.0], [0.0,-320.0]]"
-                    fieldToInterp="container.translation" />
-            </Animation>
-
-        </Group>
+        <!-- TykeTube two-pane layout: categories on the left, the chosen category's options on the right. -->
+        <Poster uri="pkg:/images/logo-dark.png" width="108" height="32" translation="[90, 22]" />
+        <Label text="Settings" translation="[90, 62]" width="400" height="44" vertAlign="center" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="30" />
+        </Label>
+        <Group id="tabs" translation="[90, 120]" />
+        <Poster id="pane" uri="pkg:/images/white.$$RES$$.9.png" translation="[390, 120]" width="830" height="570" blendColor="#161616FF" opacity="0.78" />
+        <Label id="paneTitle" translation="[420, 136]" width="760" height="36" vertAlign="center" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="22" />
+        </Label>
+        <!-- clips each category's options to the pane; the options group scrolls inside it -->
+        <Group id="container" clippingRect="[390, 180, 830, 500]" />
     </children>
 </component>

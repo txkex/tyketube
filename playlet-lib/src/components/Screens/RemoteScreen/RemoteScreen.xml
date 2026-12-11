@@ -1,6 +1,8 @@
 <component name="RemoteScreen" extends="Group" includes="AutoBind,Focus">
     <interface>
         <field id="navBar" type="node" bind="/NavBar" />
+        <!-- TykeTube: true when opened from Settings instead of the side menu -->
+        <field id="embedded" type="boolean" value="false" />
         <field id="webServer" type="node" bind="/WebServer" />
         <field id="loungeService" type="node" bind="/LoungeService" />
         <field id="jobQueue" type="node" bind="/JobQueue" />
@@ -33,20 +35,20 @@
 
                     <SettingCategory
                         id="WebAppButton"
-                        displayText="Playlet Web App"
-                        description="Use Playlet Remote in the browser"
+                        displayText="TykeTube Web App"
+                        description="Use TykeTube Remote in the browser"
                         maxWidth="540" />
 
                     <SettingCategory
                         id="LinkWithWiFiButton"
                         displayText="Link with Wi-Fi"
-                        description="Cast from the YouTube app to Playlet"
+                        description="Cast from the YouTube app to TykeTube"
                         maxWidth="540" />
 
                     <SettingCategory
                         id="LinkWithTvButton"
                         displayText="Link with TV code"
-                        description="Cast from the YouTube app to Playlet"
+                        description="Cast from the YouTube app to TykeTube"
                         maxWidth="540" />
                 </LayoutGroup>
 

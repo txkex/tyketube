@@ -4,23 +4,36 @@
         <field id="invidious" type="node" bind="/Invidious" />
         <field id="preferences" type="node" bind="/Preferences" />
         <field id="feedFile" type="string" value="libpkg:/config/default_home_layout.yaml" />
+
+        <!-- TykeTube: topic chips (the Music tab turns them off) -->
+        <field id="showChips" type="boolean" value="true" />
     </interface>
     <children>
+        <!-- TykeTube header -->
+        <Poster
+            id="homeLogo"
+            uri="pkg:/images/logo-dark.png"
+            width="108"
+            height="32"
+            translation="[90, 22]" />
+        <ChipBar id="chips" translation="[90, 66]" />
         <VideoRowList
             itemComponentName="RowCell"
             id="rowList"
-            translation="[0,50]"
+            translation="[0,116]"
             numRows="2"
-            rowitemSize="[[350,196]]"
-            rowItemSpacing="[[25,0]]"
-            itemSize="[1280,326]"
-            itemSpacing="[0,65]"
+            rowitemSize="[[262,147]]"
+            rowItemSpacing="[[22,0]]"
+            itemSize="[1280,262]"
+            itemSpacing="[0,50]"
             rowLabelOffset="[[90,20]]"
             focusXOffset="[90]"
             showRowLabel="[true]"
             rowFocusAnimationStyle="floatingfocus"
             variableWidthItems="true"
             focusBitmapUri="pkg:/images/focus-glow-padding-30.$$RES$$.9.png"
-        />
+            rowLabelColor="0xF1F1F1FF">
+            <Font role="rowLabelFont" uri="font:BoldSystemFontFile" size="22" />
+        </VideoRowList>
     </children>
 </component>

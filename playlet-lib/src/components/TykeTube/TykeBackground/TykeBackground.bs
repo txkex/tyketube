@@ -1,0 +1,55 @@
+import "pkg:/components/TykeTube/TykeTheme.bs"
+import "pkg:/source/utils/Types.bs"
+
+function Init()
+    m.base = m.top.findNode("base")
+    m.glows = [m.top.findNode("glow1"), m.top.findNode("glow2"), m.top.findNode("glow3")]
+    m.drifts = [m.top.findNode("drift1"), m.top.findNode("drift2"), m.top.findNode("drift3")]
+    m.running = false
+    if not m.global.hasField("tykeAccent")
+        m.global.addFields({ tykeAccent: "#E5162AFF", tykeBackground: "#161616FF" })
+    end if
+end function
+
+function OnNodeReady()
+    m.preferences.observeFieldScoped("appearance.theme", FuncName(ApplyTheme))
+    m.preferences.observeFieldScoped("appearance.animated_background", FuncName(UpdateDrift))
+    m.videoContainer.observeFieldScoped("fullscreen", FuncName(UpdateDrift))
+    ' "change" fires when a player is added to / removed from the container
+    m.videoContainer.observeFieldScoped("change", FuncName(UpdateDrift))
+    ApplyTheme()
+end function
+
+function ApplyTheme() as void
+    theme = TykeTheme.Get(m.preferences["appearance.theme"])
+    m.base.color = theme.background
+    m.glows[0].blendColor = theme.glow1
+    m.glows[1].blendColor = theme.glow2
+    m.glows[2].blendColor = theme.glow3
+    m.global.tykeAccent = theme.accent
+    m.global.tykeBackground = theme.background
+    UpdateDrift()
+end function
+
+function UpdateDrift() as void
+    animated = m.preferences["appearance.animated_background"] <> false
+    ' the container says fullscreen even when empty, so also require a player inside it
+    videoCovering = m.videoContainer.fullscreen and m.videoContainer.getChildCount() > 0
+    shouldRun = animated and not videoCovering
+    if shouldRun = m.running
+        return
+    end if
+    m.running = shouldRun
+    for each drift in m.drifts
+        if shouldRun
+            if drift.state = "paused"
+                drift.control = "resume"
+            else
+                drift.control = "start"
+            end if
+        else
+            drift.control = "pause"
+        end if
+    end for
+end function
+

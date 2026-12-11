@@ -9,6 +9,7 @@ import "pkg:/components/VideoPlayerDev/PlaybackTelemetry.bs"
 import "pkg:/components/VideoPlayerDev/PlayerCoordinatorLogic.bs"
 import "pkg:/components/VideoPlayerDev/SponsorBlockController.bs"
 import "pkg:/components/VideoPlayerDev/TransportController.bs"
+import "pkg:/components/VideoPlayerDev/TykePlayer.bs"
 import "pkg:/components/VideoPlayerDev/VideoNode.bs"
 import "pkg:/components/VideoQueue/VideoQueueUtils.bs"
 import "pkg:/source/utils/Locale.bs"
@@ -124,6 +125,8 @@ function Initialize()
 
     httpAgent = m.top.getHttpAgent()
     httpAgent.AddHeader("User-Agent", VIDEO_PLAYER_USER_AGENT)
+
+    TykeInit()
 end function
 
 ' Called by AutoBind once the bound interface fields (container, jobQueue, services, ...) resolve.
@@ -305,8 +308,16 @@ function PushTransportToRenderers() as void
 
     ' SponsorBlock chapter label: the segment title while the cursor sits inside a segment (no-op + "" when off
     ' / no segments).
+    chapterText = ""
     if m.sponsorblock.HasSegments()
-        m.trickPlayBar.chapterText = m.sponsorblock.ChapterTextForCursor(m.transport.cursorMs)
+        chapterText = m.sponsorblock.ChapterTextForCursor(m.transport.cursorMs)
+    end if
+    ' TykeTube: YouTube's own chapters when no SponsorBlock segment is under the cursor.
+    if chapterText = "" and m.tykeChapters.Count() > 0
+        chapterText = TykeChapterAt(m.transport.cursorMs)
+    end if
+    if m.trickPlayBar.chapterText <> chapterText
+        m.trickPlayBar.chapterText = chapterText
     end if
 end function
 
@@ -325,6 +336,15 @@ end function
 ' Key router — route intent, hold no behavior.
 '===============================================================================
 function OnKeyEvent(key as string, press as boolean) as boolean
+    ' TykeTube overlays (comments, settings, up next) own every key while one is open.
+    if TykeHandleKey(key, press)
+        return true
+    end if
+    ' TykeTube: swallow a double-registered press (remote bounce) of OK / Up / Down.
+    if TykeIsBouncePress(key, press)
+        return true
+    end if
+
     ' The SponsorBlock manual-skip notice outranks the focus tiers: while it is armed and on screen, OK does
     ' what the notice says (skip) no matter which tier holds focus, and Back dismisses the notice (the escape
     ' hatch for "I don't want to skip") instead of acting on the player.
@@ -341,9 +361,23 @@ function OnKeyEvent(key as string, press as boolean) as boolean
     if press and CanFocusInteract()
         ' Up/Down move between the two tiers; a no-op at the ends is still consumed — Up at the top tier
         ' (the buttons) pulses the focused button so the press visibly lands somewhere.
+        ' TykeTube: Down from the bar (the bottom tier) opens "More videos & description".
+        ' Only once the controls have settled, so a quick "Down, Down" to wake them doesn't open it.
+        if key = RemoteKeys.Down and m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Bar
+            if TykeControlsSettled()
+                TykeOpenMore()
+            else
+                ArmAutoHide()
+            end if
+            return true
+        end if
         if key = RemoteKeys.Up or key = RemoteKeys.Down
             newTarget = PlayerCoordinatorLogic.NextFocusTarget(m.focusTarget, key)
             if newTarget <> m.focusTarget
+                ' TykeTube: entering the buttons always lands on play/pause, so "Up, OK" is predictable.
+                if newTarget = PlayerCoordinatorLogic.FocusTarget.Buttons
+                    m.focusedButton = PlayerCoordinatorLogic.PlayerButton.PlayPause
+                end if
                 SetFocusTarget(newTarget)
             else if m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Buttons
                 m.buttonRow.nudge = true
@@ -519,6 +553,7 @@ end function
 ' highlight is only reset to play/pause on a fresh reveal (ShowChrome), i.e. whenever the row was hidden.
 function SetFocusTarget(target as integer) as void
     m.focusTarget = target
+    TykeMarkControlsChanged()
     SyncFocus()
     ArmAutoHide()
 end function
@@ -552,6 +587,8 @@ function ActivateButton(index as integer) as void
     else if index = PlayerCoordinatorLogic.PlayerButton.Minimize
         MinimizeReset()
         VideoQueueUtils.ToggleVideoPictureInPicture(m.videoQueue)
+    else
+        TykeActivateButton(index)
     end if
     SyncFocus()
 end function
@@ -648,6 +685,9 @@ function ShowChrome(instant = false as boolean) as void
     ' default focus on a fresh idle reveal (not a transport-key instant reveal): the trackbar, so Left/Right
     ' seek and OK-to-pause both work immediately with no extra navigation. focusedButton still resets to
     ' play/pause — that's the standing highlight for whenever the Buttons tier is later entered via Up.
+    if wasHidden
+        TykeMarkControlsChanged()
+    end if
     if wasHidden and not instant and m.transport.transportMode = TransportController.Mode.Idle
         m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Bar
         m.focusedButton = PlayerCoordinatorLogic.PlayerButton.PlayPause
@@ -707,6 +747,12 @@ end function
 
 ' (re)arm the 5s auto-hide. Only matters while shown; OnAutoHideFire re-checks the idle gate.
 function ArmAutoHide() as void
+    ' TykeTube: longer while a button is highlighted, so the row doesn't vanish mid-choice.
+    if m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Buttons
+        m.autoHide.duration = 8
+    else
+        m.autoHide.duration = 5
+    end if
     m.autoHide.control = "stop"
     m.autoHide.control = "start"
 end function
@@ -992,6 +1038,9 @@ function OnFullScreenChange() as void
     end if
     fullscreen = m.container.fullscreen
     LogDebug("fullscreen ->", fullscreen)
+    if not fullscreen
+        TykeSetDim(false) ' never leave a minimized player blacked out
+    end if
     ' the SponsorBlock notification rides with the player: hidden while minimized, shown when full.
     m.sponsorblock.SetVisible(fullscreen)
     ' after a PiP restore the OS leaves captions blank while enableUI=false (resizing alone doesn't); suppress on minimize, release on restore to re-engage them.
@@ -1218,6 +1267,7 @@ function OnVideoContentJobDone(event as object) as void
         LogDebug("queued SponsorBlockSegmentsJob")
     end if
 
+    TykeOnContentReady(content)
     UpdateOverlayMeta()
     SeekToInitialPosition(content)
     PlayAfterPreviousPlayerHasStopped()
@@ -1374,7 +1424,7 @@ function UpdateOverlayMeta() as void
     title = ValidString(content.title)
     secondaryTitle = ValidString(content.secondaryTitle)
     m.titleLabel.text = title
-    m.secondaryTitleLabel.text = secondaryTitle
+    m.secondaryTitleLabel.text = TykeSecondaryLine(content, secondaryTitle)
     ' the loading overlay shows the same title + secondary title while loading.
     m.spinner.title = title
     m.spinner.secondaryTitle = secondaryTitle
@@ -1411,6 +1461,10 @@ function OnPlaybackFinished() as void
     ' before PlayNext/ClosePlayer: either can close this player, and send its summary, synchronously.
     m.playbackTelemetry.OnFinished()
     LogDebug("playback finished -> PlayNext or close")
+    ' TykeTube: sleep-at-end, or the "Up next" countdown card.
+    if TykeHandleFinished()
+        return
+    end if
     if not VideoQueueUtils.PlayNext(m.videoQueue, m.invidious, m.preferences)
         ClosePlayer()
     end if
@@ -1489,6 +1543,7 @@ function OnClose() as void
     m.onCloseCalled = true
     m.top.previousPlayer = invalid
     m.playbackTelemetry.SendSummary()
+    TykeDispose()
 
     ' A closed player must not react to anything anymore. The onCloseCalled guards already make the handlers
     ' no-ops; unobserving stops the traffic at the source — late device edges from the async stop, a stray

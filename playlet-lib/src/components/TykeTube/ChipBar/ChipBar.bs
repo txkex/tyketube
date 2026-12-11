@@ -1,0 +1,101 @@
+import "pkg:/source/utils/RemoteKeys.bs"
+import "pkg:/source/utils/Types.bs"
+
+const CHIP_H = 38
+const CHIP_GAP = 10
+
+function Init()
+    m.top.focusable = true
+    m.row = m.top.findNode("row")
+    m.chips = []
+    m.top.observeField("focusedChild", FuncName(Repaint))
+end function
+
+function Rebuild() as void
+    while m.row.getChildCount() > 0
+        m.row.removeChildIndex(0)
+    end while
+    m.chips = []
+    items = m.top.items
+    if not IsArray(items)
+        return
+    end if
+    x = 0
+    for i = 0 to items.Count() - 1
+        chip = CreateObject("roSGNode", "Group")
+        chip.translation = [x, 0]
+
+        ring = CreateObject("roSGNode", "Poster")
+        ring.uri = "pkg:/images/white-border.$$RES$$.9.png"
+        ring.translation = [-5, -5]
+        ring.height = CHIP_H + 10
+        chip.appendChild(ring)
+
+        bg = CreateObject("roSGNode", "Poster")
+        bg.uri = "pkg:/images/white.$$RES$$.9.png"
+        bg.height = CHIP_H
+        chip.appendChild(bg)
+
+        textX = 16
+
+        label = CreateObject("roSGNode", "Label")
+        font = CreateObject("roSGNode", "Font")
+        font.uri = "font:MediumSystemFontFile"
+        font.size = 17
+        label.font = font
+        label.text = items[i]
+        label.height = CHIP_H
+        label.vertAlign = "center"
+        label.translation = [textX, 0]
+        chip.appendChild(label)
+
+        width = textX + Int(label.boundingRect().width) + 16
+        bg.width = width
+        ring.width = width + 10
+        m.row.appendChild(chip)
+        m.chips.Push({ bg: bg, ring: ring, label: label })
+        x += width + CHIP_GAP
+    end for
+    Repaint()
+end function
+
+function Repaint() as void
+    hasFocus = m.top.isInFocusChain()
+    for i = 0 to m.chips.Count() - 1
+        chip = m.chips[i]
+        selected = (i = m.top.selectedIndex)
+        if selected
+            chip.bg.blendColor = "#EBEBEBFF"
+            chip.bg.opacity = 1
+            chip.label.color = "#161616FF"
+        else
+            chip.bg.blendColor = "#EBEBEBFF"
+            chip.bg.opacity = 0.12
+            chip.label.color = "#EBEBEBFF"
+        end if
+        chip.ring.visible = hasFocus and i = m.top.focusedIndex
+    end for
+end function
+
+function OnKeyEvent(key as string, press as boolean) as boolean
+    if not press
+        return false
+    end if
+    count = m.chips.Count()
+    if key = RemoteKeys.Right
+        if m.top.focusedIndex < count - 1
+            m.top.focusedIndex += 1
+        end if
+        return true
+    else if key = RemoteKeys.Left
+        if m.top.focusedIndex > 0
+            m.top.focusedIndex -= 1
+            return true
+        end if
+        return false ' first chip: the screen moves focus to the side menu
+    else if key = RemoteKeys.Ok
+        m.top.activated = m.top.focusedIndex
+        return true
+    end if
+    return false
+end function

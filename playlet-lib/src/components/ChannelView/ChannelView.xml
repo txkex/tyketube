@@ -13,9 +13,10 @@
     </interface>
     <children>
         <Rectangle
+            id="tykeBg"
             width="1280"
             height="720"
-            color="0x242424">
+            color="0x161616FF">
         </Rectangle>
 
         <Poster
@@ -64,10 +65,10 @@
                 focusable="false"
                 translation="[0,160]"
                 numRows="2"
-                rowitemSize="[[350,196]]"
-                rowItemSpacing="[[25,0]]"
-                itemSize="[1280,326]"
-                itemSpacing="[0,65]"
+                rowitemSize="[[262,147]]"
+                rowItemSpacing="[[22,0]]"
+                itemSize="[1280,262]"
+                itemSpacing="[0,50]"
                 rowLabelOffset="[[115,20]]"
                 focusXOffset="[115]"
                 showRowLabel="[true]"

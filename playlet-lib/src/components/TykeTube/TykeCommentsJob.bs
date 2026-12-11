@@ -1,0 +1,25 @@
+import "pkg:/components/Services/Innertube/NextEndpoint.bs"
+import "pkg:/components/TykeTube/TykeComments.bs"
+import "pkg:/source/services/HttpClient.bs"
+
+' TykeTube: fetch one page of comments for the comments panel.
+' input: { token } (a /next continuation token). output: TykeComments.Parse result.
+@job("TykeCommentsJob")
+function ExecuteJob() as void
+    input = JobGetInput()
+    token = ValidString(input.token)
+    if token = ""
+        JobError("No comments token")
+        return
+    end if
+
+    request = Innertube.CreateNextRequest({ "continuation": token })
+    request.Cancellation(JobGetCancellation())
+    response = request.Await()
+    if not response.IsSuccess()
+        JobError(response.ErrorMessage())
+        return
+    end if
+
+    JobSuccessData(TykeComments.Parse(response.Json()))
+end function

@@ -3,6 +3,8 @@
         <!-- Logger should remain the first child, to make sure it is initialized first in the scene -->
         <Logger id="Logger" />
         <JobQueue id="JobQueue" />
+        <TykeBackground id="TykeBackground" />
+        <TykeBackgroundFx id="TykeBackgroundFx" />
         <AppController id="AppController"
             screensContainer="bind:./AppScreens"
             root="bind:./AppRoot"
@@ -29,21 +31,13 @@
                                 text="Home"
                                 icon="pkg:/images/icons/home.png" />
                             <NavBarItemContent
-                                screen="BookmarksScreen"
-                                text="Bookmarks"
-                                icon="pkg:/images/icons/star.png" />
+                                screen="MusicScreen"
+                                text="Music"
+                                icon="pkg:/images/icons/music.png" />
                             <NavBarItemContent
                                 screen="SettingsScreen"
                                 text="Settings"
                                 icon="pkg:/images/icons/settings.png" />
-                            <NavBarItemContent
-                                screen="RemoteScreen"
-                                text="Remote"
-                                icon="pkg:/images/icons/phone.png" />
-                            <NavBarItemContent
-                                screen="AppInfoScreen"
-                                text="Info"
-                                icon="pkg:/images/icons/info.png" />
                         </ContentNode>
                     </NavBar>
                 </AppRoot>

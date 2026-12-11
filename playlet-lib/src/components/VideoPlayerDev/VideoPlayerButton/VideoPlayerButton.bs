@@ -1,22 +1,28 @@
 import "pkg:/source/utils/Types.bs"
 
-' Round icon button: a pure projection of its focused/toggleState input fields. No focus or key handling —
-' the coordinator owns both via virtual focus. Gaining focus (and the `nudge` pulse) plays a subtle scale
-' pulse so the eye finds the highlighted button.
+' Round icon button (or an icon + text pill when `text` is set): a pure projection of its focused/toggleState/
+' text input fields. No focus or key handling — the coordinator owns both via virtual focus. Gaining focus (and
+' the `nudge` pulse) plays a subtle scale pulse so the eye finds the highlighted button.
+
+const BUTTON_SIZE = 42
+const PILL_TEXT_X = 38
+const PILL_RIGHT_PAD = 16
 
 function Init()
     m.background = m.top.findNode("background")
+    m.middle = m.top.findNode("middle")
+    m.rightCap = m.top.findNode("rightCap")
     m.icon = m.top.findNode("icon")
     m.icon2 = m.top.findNode("icon2")
+    m.label = m.top.findNode("label")
     m.anchor = m.top.findNode("anchor")
     m.nudgeAnim = m.top.findNode("nudgeAnim")
-    ' scale about the button center so the pulse grows evenly.
-    m.anchor.scaleRotateCenter = [m.background.width / 2, m.background.height / 2]
 
     m.top.ObserveField("focused", FuncName(OnFocused))
     m.top.ObserveField("toggleState", FuncName(Repaint))
+    m.top.ObserveField("text", FuncName(OnText))
     m.top.ObserveField("nudge", FuncName(OnNudge))
-    Repaint()
+    OnText()
 end function
 
 function OnFocused() as void
@@ -36,17 +42,46 @@ function Pulse() as void
     m.nudgeAnim.control = "start"
 end function
 
+' Lay out as a round button (no text) or a pill sized to the text.
+function OnText() as void
+    text = m.top.text
+    if text = ""
+        width = BUTTON_SIZE
+        m.label.visible = false
+        m.middle.visible = false
+        m.rightCap.visible = false
+    else
+        m.label.text = text
+        m.label.translation = [PILL_TEXT_X, 0]
+        textWidth = Int(m.label.boundingRect().width)
+        width = PILL_TEXT_X + textWidth + PILL_RIGHT_PAD
+        m.label.visible = true
+        m.middle.visible = true
+        m.middle.width = width - BUTTON_SIZE
+        m.rightCap.visible = true
+        m.rightCap.translation = [width - BUTTON_SIZE, 0]
+    end if
+    ' scale about the button center so the pulse grows evenly.
+    m.anchor.scaleRotateCenter = [width / 2, BUTTON_SIZE / 2]
+    m.top.buttonWidth = width
+    Repaint()
+end function
+
 function Repaint() as void
     focused = m.top.focused
     if focused
-        m.background.blendColor = m.top.focusedBackgroundColor
+        background = m.top.focusedBackgroundColor
         iconColor = m.top.focusedIconColor
     else
-        m.background.blendColor = m.top.backgroundColor
+        background = m.top.backgroundColor
         iconColor = m.top.iconColor
     end if
+    m.background.blendColor = background
+    m.rightCap.blendColor = background
+    m.middle.color = background
     m.icon.blendColor = iconColor
     m.icon2.blendColor = iconColor
+    m.label.color = iconColor
 
     m.icon.visible = m.top.toggleState
     m.icon2.visible = not m.top.toggleState

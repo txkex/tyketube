@@ -1,0 +1,111 @@
+import "pkg:/components/Services/Innertube/NextEndpoint.bs"
+import "pkg:/source/utils/ObjectUtils.bs"
+import "pkg:/source/utils/Types.bs"
+
+' TykeTube: parse a page of comments from a WEB /next continuation response.
+' Returns { countText, comments: [{ author, avatar, text, published, likes, replies, pinned }], nextToken }.
+' YouTube sends the comment threads as view models whose content lives in frameworkUpdates mutations
+' (commentEntityPayload keyed by commentKey); older responses inline a commentRenderer — both are handled.
+namespace TykeComments
+
+    function Parse(payload as object) as object
+        result = { countText: "", comments: [], nextToken: "" }
+        if not IsAssociativeArray(payload)
+            return result
+        end if
+
+        entities = {}
+        mutations = ObjectUtils.Dig(payload, ["frameworkUpdates", "entityBatchUpdate", "mutations"])
+        if IsArray(mutations)
+            for each mutation in mutations
+                entity = ObjectUtils.Dig(mutation, ["payload", "commentEntityPayload"])
+                if IsAssociativeArray(entity) and IsString(mutation["entityKey"])
+                    entities[mutation["entityKey"]] = entity
+                end if
+            end for
+        end if
+
+        endpoints = payload["onResponseReceivedEndpoints"]
+        if not IsArray(endpoints)
+            return result
+        end if
+
+        for each endpoint in endpoints
+            command = endpoint["reloadContinuationItemsCommand"]
+            if command = invalid
+                command = endpoint["appendContinuationItemsAction"]
+            end if
+            items = ObjectUtils.Dig(command, ["continuationItems"])
+            if not IsArray(items)
+                continue for
+            end if
+            for each item in items
+                if not IsAssociativeArray(item)
+                    continue for
+                end if
+                header = item["commentsHeaderRenderer"]
+                thread = item["commentThreadRenderer"]
+                more = item["continuationItemRenderer"]
+                if IsAssociativeArray(header)
+                    result.countText = Innertube.ParseText(header["countText"])
+                else if IsAssociativeArray(thread)
+                    comment = ParseThread(thread, entities)
+                    if comment <> invalid
+                        result.comments.Push(comment)
+                    end if
+                else if IsAssociativeArray(more)
+                    token = ObjectUtils.Dig(more, ["continuationEndpoint", "continuationCommand", "token"])
+                    if not IsString(token)
+                        token = ObjectUtils.Dig(more, ["button", "buttonRenderer", "command", "continuationCommand", "token"])
+                    end if
+                    if IsString(token)
+                        result.nextToken = token
+                    end if
+                end if
+            end for
+        end for
+
+        return result
+    end function
+
+    function ParseThread(thread as object, entities as object) as object
+        viewModel = ObjectUtils.Dig(thread, ["commentViewModel", "commentViewModel"])
+        if IsAssociativeArray(viewModel)
+            entity = entities[ValidString(viewModel["commentKey"])]
+            if not IsAssociativeArray(entity)
+                return invalid
+            end if
+            pinned = IsAssociativeArray(viewModel["pinnedText"]) or IsString(viewModel["pinnedText"])
+            return {
+                author: ValidString(ObjectUtils.Dig(entity, ["author", "displayName"]))
+                avatar: ValidString(ObjectUtils.Dig(entity, ["author", "avatarThumbnailUrl"]))
+                text: ValidString(ObjectUtils.Dig(entity, ["properties", "content", "content"]))
+                published: ValidString(ObjectUtils.Dig(entity, ["properties", "publishedTime"]))
+                likes: ValidString(ObjectUtils.Dig(entity, ["toolbar", "likeCountNotliked"]))
+                replies: ValidString(ObjectUtils.Dig(entity, ["toolbar", "replyCount"]))
+                pinned: pinned
+            }
+        end if
+
+        ' older shape: an inline commentRenderer
+        renderer = ObjectUtils.Dig(thread, ["comment", "commentRenderer"])
+        if not IsAssociativeArray(renderer)
+            return invalid
+        end if
+        thumbs = ObjectUtils.Dig(renderer, ["authorThumbnail", "thumbnails"])
+        avatar = ""
+        if IsArray(thumbs) and thumbs.Count() > 0
+            avatar = ValidString(thumbs[thumbs.Count() - 1].url)
+        end if
+        return {
+            author: Innertube.ParseText(renderer["authorText"])
+            avatar: avatar
+            text: Innertube.ParseText(renderer["contentText"])
+            published: Innertube.ParseText(renderer["publishedTimeText"])
+            likes: Innertube.ParseText(renderer["voteCount"])
+            replies: ValidString(renderer["replyCount"])
+            pinned: IsAssociativeArray(renderer["pinnedCommentBadge"])
+        }
+    end function
+
+end namespace

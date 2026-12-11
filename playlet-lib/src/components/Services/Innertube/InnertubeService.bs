@@ -300,9 +300,14 @@ namespace InnertubeService
         disableShorts = OptionUtils.GetOrDefault(options, "disableShorts", false)
         raw = OptionUtils.GetOrDefault(options, "raw", false)
 
+        splitShelves = false
         if trendingType = "gaming"
             browseId = "UCOpNcN46UbXVtpKMrmU4Abg" ' Gaming
             params = "Egh0cmVuZGluZw%3D%3D"
+        else if trendingType = "music"
+            browseId = "UC-9-kyTW8ZkZNDHQJ6FgpwQ" ' TykeTube: YouTube's "Music" channel (charts, hits, playlists)
+            params = ""
+            splitShelves = true
         else
             browseId = "UC4R8DWoMoI7CAwX8_LjQHig" ' Livestreams (default)
             params = "EgdsaXZldGFikgEDCKEK"
@@ -331,6 +336,7 @@ namespace InnertubeService
             disableCreatorOnTheRise: true
             disableShorts: disableShorts
             browseId: browseId
+            splitShelves: splitShelves
         })
 
         result = {

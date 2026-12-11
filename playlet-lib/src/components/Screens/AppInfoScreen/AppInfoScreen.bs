@@ -1,31 +1,16 @@
 import "pkg:/source/utils/Types.bs"
 
 function Init()
-    ' TODO:P2 Add tooltip to each field with description of what it means
+    ' TykeTube: only what a viewer needs (developer details like library URLs and commit hashes are left out)
     m.displayNames = [{
         key: "app_version"
-        displayText: "Playlet App Version"
+        displayText: "Version"
     }, {
-        key: "lib_version"
-        displayText: "Playlet Library Version"
+        key: "tyke_credits"
+        displayText: "Built on"
     }, {
-        key: "lib_version_latest"
-        displayText: "Playlet Library Latest Version"
-    }, {
-        key: "lib_url"
-        displayText: "Playlet Library URL"
-    }, {
-        key: "lib_url_type"
-        displayText: "Playlet Library URL Type"
-    }, {
-        key: "app_git_commit_hash"
-        displayText: "Playlet App Git Commit Hash"
-    }, {
-        key: "lib_git_commit_hash"
-        displayText: "Playlet Library Git Commit Hash"
-    }, {
-        key: "id"
-        displayText: "App ID"
+        key: "tyke_license"
+        displayText: "License"
     }]
 
     m.keyValueList = m.top.findNode("KeyValueListContent")
@@ -33,6 +18,9 @@ end function
 
 function OnNodeReady()
     m.appInfo = m.applicationInfo@.GetAppInfo()
+    ' TykeTube is a fork: nearly all of this app is Playlet's work.
+    m.appInfo["tyke_credits"] = "Playlet by Brahim Hadriche"
+    m.appInfo["tyke_license"] = "AGPL-3.0"
 
     UpdateKeyValueList()
 

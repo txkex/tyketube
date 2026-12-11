@@ -1,0 +1,19 @@
+<component name="SettingsSheet" extends="Group">
+    <!-- TykeTube in-player settings. A pure projection: the coordinator owns keys and state.
+         items: [{ label, value }]; when optionsShown, the options list ([string]) opens to the left with
+         optionFocusedIndex highlighted and checkedOption ticked. -->
+    <interface>
+        <field id="items" type="array" />
+        <field id="focusedIndex" type="integer" value="0" />
+        <field id="options" type="array" />
+        <field id="optionsShown" type="boolean" value="false" />
+        <field id="optionFocusedIndex" type="integer" value="0" />
+        <field id="checkedOption" type="integer" value="-1" />
+        <field id="shown" type="boolean" value="false" />
+    </interface>
+    <children>
+        <Rectangle id="dim" width="1280" height="720" color="0x000000" opacity="0.35" />
+        <Group id="sheet" />
+        <Group id="optionsGroup" />
+    </children>
+</component>

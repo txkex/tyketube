@@ -1,0 +1,11 @@
+<component name="TykeSubScreen" extends="Group" includes="AutoBind,Focus">
+    <!-- TykeTube: shows a former side-menu screen (Remote, Info) opened from Settings. Back closes it. -->
+    <interface>
+        <field id="appController" type="node" bind="/AppController" />
+        <field id="screenName" type="string" />
+    </interface>
+    <children>
+        <Rectangle id="bg" width="1280" height="720" color="#161616FF" />
+        <Group id="holder" />
+    </children>
+</component>

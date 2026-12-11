@@ -1,0 +1,86 @@
+# TykeTube Music tab. The first row is personal (needs a signed-in profile); the others are shelves
+# of YouTube's "Music" channel page, picked by title.
+- title: Recommended music
+  id: music_recommended
+  feedSources:
+    - id: music_recommended_src
+      title: Recommended music
+      apiType: Invidious
+      endpoint: auth_music_recommended
+
+- title: Today's Biggest Hits
+  id: music_hits
+  feedSources:
+    - id: music_hits_src
+      title: Today's Biggest Hits
+      apiType: Invidious
+      endpoint: trending
+      queryParams:
+        type: Music
+        shelf: biggest hits
+
+- title: New This Week
+  id: music_new
+  feedSources:
+    - id: music_new_src
+      title: New This Week
+      apiType: Invidious
+      endpoint: trending
+      queryParams:
+        type: Music
+        shelf: new this week
+
+- title: Top Charts
+  id: music_charts
+  feedSources:
+    - id: music_charts_src
+      title: Top Charts
+      apiType: Invidious
+      endpoint: trending
+      queryParams:
+        type: Music
+        shelf: top charts
+
+- title: New & Trending Songs
+  id: music_trending
+  feedSources:
+    - id: music_trending_src
+      title: New & Trending Songs
+      apiType: Invidious
+      endpoint: trending
+      queryParams:
+        type: Music
+        shelf: trending songs
+
+- title: Artists on the Rise
+  id: music_rising
+  feedSources:
+    - id: music_rising_src
+      title: Artists on the Rise
+      apiType: Invidious
+      endpoint: trending
+      queryParams:
+        type: Music
+        shelf: on the rise
+
+- title: Live Performances
+  id: music_live
+  feedSources:
+    - id: music_live_src
+      title: Live Performances
+      apiType: Invidious
+      endpoint: trending
+      queryParams:
+        type: Music
+        shelf: live performances
+
+- title: Music for any Mood
+  id: music_mood
+  feedSources:
+    - id: music_mood_src
+      title: Music for any Mood
+      apiType: Invidious
+      endpoint: trending
+      queryParams:
+        type: Music
+        shelf: mood

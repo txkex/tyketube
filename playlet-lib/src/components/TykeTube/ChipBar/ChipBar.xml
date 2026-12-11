@@ -1,0 +1,12 @@
+<component name="ChipBar" extends="Group">
+    <!-- TykeTube Home: topic chips. Left/Right move, OK activates (activated = index). -->
+    <interface>
+        <field id="items" type="array" onChange="Rebuild" />
+        <field id="selectedIndex" type="integer" value="0" onChange="Repaint" />
+        <field id="focusedIndex" type="integer" value="0" onChange="Repaint" />
+        <field id="activated" type="integer" alwaysNotify="true" />
+    </interface>
+    <children>
+        <Group id="row" />
+    </children>
+</component>

@@ -1,0 +1,210 @@
+import "pkg:/components/TykeTube/TykeTheme.bs"
+import "pkg:/source/utils/Types.bs"
+
+const FLOOR_LINES = 10
+const FLOOR_HEIGHT = 250
+
+function Init()
+    ' each effect: its layer(s) and its animations; only the current theme's effect is shown and moving
+    m.fx = {
+        aurora: { layers: [m.top.findNode("aurora1"), m.top.findNode("aurora2")], anims: [m.top.findNode("auroraAnim1"), m.top.findNode("auroraAnim2")] }
+        bokeh: { layers: [m.top.findNode("bokeh")], anims: [] }
+        horizon: { layers: [m.top.findNode("horizon")], anims: [m.top.findNode("horizonAnim")] }
+    }
+    m.anims = []
+    m.currentFx = ""
+    m.aurora1 = m.top.findNode("aurora1")
+    m.aurora2 = m.top.findNode("aurora2")
+    m.horizonGlow = m.top.findNode("horizonGlow")
+    m.grid = m.top.findNode("grid")
+    m.accentBokeh = []
+    m.floor = []
+    m.running = false
+    CreateBokeh()
+    m.fx.bokeh.anims = m.bokehAnims
+    m.fx.horizon.anims.Append(m.floorAnims)
+    SetFx("")
+    CreateFloor()
+end function
+
+function OnNodeReady()
+    m.preferences.observeFieldScoped("appearance.theme", FuncName(ApplyTheme))
+    m.preferences.observeFieldScoped("appearance.animated_background", FuncName(UpdateMotion))
+    m.videoContainer.observeFieldScoped("fullscreen", FuncName(UpdateMotion))
+    m.videoContainer.observeFieldScoped("change", FuncName(UpdateMotion))
+    ApplyTheme()
+end function
+
+function ApplyTheme() as void
+    theme = TykeTheme.Get(m.preferences["appearance.theme"])
+    m.aurora1.blendColor = theme.accent
+    m.aurora2.blendColor = theme.glow2
+    m.horizonGlow.blendColor = theme.accent
+    m.grid.blendColor = theme.accent
+    for each line in m.floor
+        line.color = theme.accent
+    end for
+    for each disc in m.accentBokeh
+        disc.blendColor = theme.accent
+    end for
+    fx = ""
+    if theme.fx <> invalid
+        fx = theme.fx
+    end if
+    SetFx(fx)
+end function
+
+' Show only the effect named by the theme ("" = none: the original themes look exactly as before).
+function SetFx(name as string) as void
+    for each key in m.fx
+        on = (key = name)
+        for each layer in m.fx[key].layers
+            layer.visible = on
+        end for
+        if not on
+            for each anim in m.fx[key].anims
+                anim.control = "stop"
+            end for
+        end if
+    end for
+    m.currentFx = name
+    m.anims = []
+    if m.fx.DoesExist(name)
+        m.anims = m.fx[name].anims
+    end if
+    m.running = false
+    if m.preferences <> invalid and m.videoContainer <> invalid ' not yet bound during Init
+        UpdateMotion()
+    end if
+end function
+
+function UpdateMotion() as void
+    animated = m.preferences["appearance.animated_background"] <> false
+    videoCovering = m.videoContainer.fullscreen and m.videoContainer.getChildCount() > 0
+    shouldRun = animated and not videoCovering
+    if shouldRun = m.running
+        return
+    end if
+    m.running = shouldRun
+    for each anim in m.anims
+        if shouldRun
+            if anim.state = "paused"
+                anim.control = "resume"
+            else
+                anim.control = "start"
+            end if
+        else
+            anim.control = "pause"
+        end if
+    end for
+end function
+
+' A few large, faint out-of-focus circles that drift in slow loops and fade in and out.
+function CreateBokeh()
+    group = m.top.findNode("bokeh")
+    sizes = [140, 220, 180, 300, 160, 260, 200, 120]
+    m.bokehAnims = []
+    for i = 0 to sizes.Count() - 1
+        size = sizes[i]
+        x = Rnd(1180) - 60
+        y = Rnd(620) - 40
+        disc = CreateObject("roSGNode", "Poster")
+        disc.id = "bokeh" + i.ToStr()
+        disc.uri = "pkg:/images/tyke-bokeh.png"
+        disc.width = size
+        disc.height = size
+        disc.translation = [x, y]
+        disc.opacity = 0
+        if i mod 3 = 0
+            m.accentBokeh.Push(disc)
+        else
+            disc.blendColor = "#EBEBEBFF"
+        end if
+        group.appendChild(disc)
+
+        anim = CreateObject("roSGNode", "Animation")
+        anim.duration = 22 + Rnd(16)
+        anim.repeat = true
+        anim.easeFunction = "linear"
+        dx = 40 + Rnd(50)
+        dy = 25 + Rnd(30)
+        path = CreateObject("roSGNode", "Vector2DFieldInterpolator")
+        path.fieldToInterp = disc.id + ".translation"
+        path.key = [0.0, 0.25, 0.5, 0.75, 1.0]
+        path.keyValue = [[x, y], [x + dx, y + dy], [x, y + dy * 2], [x - dx, y + dy], [x, y]]
+        anim.appendChild(path)
+        ' each disc peaks at a different point of its loop
+        peak = (i mod 4) * 0.2 + 0.15
+        fade = CreateObject("roSGNode", "FloatFieldInterpolator")
+        fade.fieldToInterp = disc.id + ".opacity"
+        fade.key = [0.0, peak, peak + 0.3, 1.0]
+        fade.keyValue = [0.0, 0.5, 0.0, 0.0]
+        anim.appendChild(fade)
+        group.appendChild(anim)
+        m.bokehAnims.Push(anim)
+    end for
+end function
+
+' Horizontal floor lines that come toward the viewer, spaced out like a perspective floor.
+function CreateFloor()
+    group = m.top.findNode("floorLines")
+    steps = 12
+    m.floorAnims = []
+    for i = 0 to FLOOR_LINES - 1
+        line = CreateObject("roSGNode", "Rectangle")
+        line.id = "floorLine" + i.ToStr()
+        line.width = 1280
+        line.height = 2
+        group.appendChild(line)
+        m.floor.Push(line)
+
+        phase = i / FLOOR_LINES
+        keys = []
+        positions = []
+        opacities = []
+        for j = 0 to steps
+            t = j / steps
+            z = t + phase
+            if z >= 1
+                z -= 1
+            end if
+            ' at the wrap point jump straight from the bottom back to the horizon
+            if j > 0 and z < PrevZ(positions)
+                keys.Push(t - 0.001)
+                positions.Push([0, FLOOR_HEIGHT])
+                opacities.Push(0.0)
+                keys.Push(t - 0.0005)
+                positions.Push([0, 0])
+                opacities.Push(0.0)
+            end if
+            keys.Push(t)
+            positions.Push([0, FLOOR_HEIGHT * z * z])
+            opacities.Push(0.15 + 0.85 * z)
+        end for
+
+        anim = CreateObject("roSGNode", "Animation")
+        anim.duration = 6
+        anim.repeat = true
+        anim.easeFunction = "linear"
+        path = CreateObject("roSGNode", "Vector2DFieldInterpolator")
+        path.fieldToInterp = line.id + ".translation"
+        path.key = keys
+        path.keyValue = positions
+        anim.appendChild(path)
+        fade = CreateObject("roSGNode", "FloatFieldInterpolator")
+        fade.fieldToInterp = line.id + ".opacity"
+        fade.key = keys
+        fade.keyValue = opacities
+        anim.appendChild(fade)
+        group.appendChild(anim)
+        m.floorAnims.Push(anim)
+    end for
+end function
+
+' z of the last floor position (positions hold FLOOR_HEIGHT * z * z)
+function PrevZ(positions as object) as float
+    if positions.Count() = 0
+        return 0
+    end if
+    return Sqr(positions[positions.Count() - 1][1] / FLOOR_HEIGHT)
+end function

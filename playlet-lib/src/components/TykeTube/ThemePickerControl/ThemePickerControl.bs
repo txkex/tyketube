@@ -1,0 +1,142 @@
+import "pkg:/components/TykeTube/TykeTheme.bs"
+import "pkg:/source/utils/RemoteKeys.bs"
+import "pkg:/source/utils/Types.bs"
+
+const SWATCH_W = 100
+const SWATCH_H = 60
+const SWATCH_GAP = 12
+
+function Init()
+    m.top.focusable = true
+    m.rowBg = m.top.findNode("rowBg")
+    m.names = TykeTheme.Names()
+    m.labels = ["Midnight", "Ocean", "Aurora", "Sunset", "Northern Lights", "Dreamy", "Retrowave"]
+    m.index = 0
+    m.rings = []
+    m.nameLabels = []
+    swatches = m.top.findNode("swatches")
+    for i = 0 to m.names.Count() - 1
+        swatches.appendChild(CreateSwatch(i))
+    end for
+    m.top.observeField("focusedChild", FuncName(Repaint))
+    Repaint()
+end function
+
+function CreateSwatch(i as integer) as object
+    theme = TykeTheme.Get(m.names[i])
+    group = CreateObject("roSGNode", "Group")
+    group.translation = [i * (SWATCH_W + SWATCH_GAP), 0]
+
+    ring = CreateObject("roSGNode", "Rectangle")
+    ring.translation = [-4, -4]
+    ring.width = SWATCH_W + 8
+    ring.height = SWATCH_H + 8
+    ring.color = "#EBEBEBFF"
+    group.appendChild(ring)
+    m.rings.Push(ring)
+
+    clip = CreateObject("roSGNode", "Group")
+    clip.clippingRect = [0, 0, SWATCH_W, SWATCH_H]
+    group.appendChild(clip)
+
+    bg = CreateObject("roSGNode", "Rectangle")
+    bg.width = SWATCH_W
+    bg.height = SWATCH_H
+    bg.color = theme.background
+    clip.appendChild(bg)
+    clip.appendChild(Glow(120, [40, -56], theme.glow1, 0.9))
+    clip.appendChild(Glow(104, [-40, 14], theme.glow2, 0.8))
+
+    bar = CreateObject("roSGNode", "Rectangle")
+    bar.translation = [10, SWATCH_H - 14]
+    bar.width = SWATCH_W - 20
+    bar.height = 4
+    bar.color = theme.accent
+    clip.appendChild(bar)
+
+    name = CreateObject("roSGNode", "Label")
+    name.translation = [0, SWATCH_H + 8]
+    name.width = SWATCH_W + 8
+    name.height = 40
+    name.wrap = true
+    name.maxLines = 2
+    font = CreateObject("roSGNode", "Font")
+    font.uri = "font:SystemFontFile"
+    font.size = 15
+    name.font = font
+    name.color = "#EBEBEBFF"
+    name.text = m.labels[i]
+    group.appendChild(name)
+    m.nameLabels.Push(name)
+    return group
+end function
+
+function Glow(size as integer, position as object, color as string, opacity as float) as object
+    poster = CreateObject("roSGNode", "Poster")
+    poster.uri = "pkg:/images/tyke-glow.png"
+    poster.width = size
+    poster.height = size
+    poster.translation = position
+    poster.blendColor = color
+    poster.opacity = opacity
+    return poster
+end function
+
+function BindPreference(preferences as object, key as string)
+    m.preferences = preferences
+    m.key = key
+    preferences.observeFieldScoped(key, FuncName(OnPreferenceChange))
+    OnPreferenceChange()
+end function
+
+function OnPreferenceChange() as void
+    current = LCase(ValidString(m.preferences[m.key]))
+    for i = 0 to m.names.Count() - 1
+        if m.names[i] = current
+            m.index = i
+        end if
+    end for
+    Repaint()
+end function
+
+function Repaint() as void
+    focused = m.top.hasFocus()
+    if focused
+        m.rowBg.opacity = 0.08
+    else
+        m.rowBg.opacity = 0
+    end if
+    for i = 0 to m.rings.Count() - 1
+        selected = (i = m.index)
+        m.rings[i].visible = selected
+        ' the Roku font may lack a check mark: the ring + full-strength name mark the current theme
+        if selected
+            m.nameLabels[i].opacity = 1
+        else
+            m.nameLabels[i].opacity = 0.6
+        end if
+    end for
+end function
+
+function OnKeyEvent(key as string, press as boolean) as boolean
+    if not press
+        return false
+    end if
+    newIndex = m.index
+    if key = RemoteKeys.Right and m.index < m.names.Count() - 1
+        newIndex = m.index + 1
+    else if key = RemoteKeys.Left and m.index > 0
+        newIndex = m.index - 1
+    else if key = RemoteKeys.Left
+        return false ' first swatch: let Settings move back to the category list
+    else if key = RemoteKeys.Right or key = RemoteKeys.Ok
+        return true
+    else
+        return false
+    end if
+    m.index = newIndex
+    ' live preview: the theme applies as you move
+    m.preferences[m.key] = m.names[newIndex]
+    Repaint()
+    return true
+end function

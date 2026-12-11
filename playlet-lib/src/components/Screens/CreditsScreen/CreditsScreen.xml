@@ -1,0 +1,66 @@
+<component name="CreditsScreen" extends="Group" includes="Focus">
+    <!-- TykeTube credits: Playlet (what this app is built on) and TykeTube's author. -->
+    <interface>
+        <field id="embedded" type="boolean" />
+    </interface>
+    <children>
+        <Label text="Credits" translation="[90, 56]" width="600" height="44" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="30" />
+        </Label>
+
+        <!-- left: Playlet -->
+        <Poster uri="pkg:/images/white.$$RES$$.9.png" translation="[90, 130]" width="520" height="500" blendColor="#161616FF" opacity="0.8" />
+        <Label text="BUILT ON" translation="[122, 156]" width="460" color="#8C8C8CFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="16" />
+        </Label>
+        <Poster uri="pkg:/images/playlet-logo.png" translation="[122, 188]" width="132" height="50" />
+        <Label text="by Brahim Hadriche (iBicha)" translation="[122, 244]" width="460" color="#B4B4B4FF">
+            <Font role="font" uri="font:SystemFontFile" size="19" />
+        </Label>
+        <Label text="github.com/iBicha/playlet" translation="[122, 290]" width="460" color="#EBEBEBFF">
+            <Font role="font" uri="font:MediumSystemFontFile" size="20" />
+        </Label>
+        <Label text="Original app" translation="[122, 316]" width="460" color="#8C8C8CFF">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
+        </Label>
+        <Label text="AGPL-3.0 licence" translation="[122, 356]" width="460" color="#EBEBEBFF">
+            <Font role="font" uri="font:MediumSystemFontFile" size="20" />
+        </Label>
+        <Label text="TykeTube is a modified Playlet" translation="[122, 382]" width="460" color="#8C8C8CFF">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
+        </Label>
+        <Label translation="[122, 430]" width="456" wrap="true" color="#B4B4B4FF"
+            text="Most of this app is Playlet's work. Thank you!">
+            <Font role="font" uri="font:SystemFontFile" size="17" />
+        </Label>
+
+        <!-- right: TykeTube -->
+        <Poster uri="pkg:/images/white.$$RES$$.9.png" translation="[670, 130]" width="520" height="500" blendColor="#161616FF" opacity="0.8" />
+        <Label text="MADE BY" translation="[702, 156]" width="460" color="#8C8C8CFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="16" />
+        </Label>
+        <Poster uri="pkg:/images/logo-dark.png" translation="[702, 190]" width="162" height="48" />
+        <Label text="TykeTube by Tyke" translation="[702, 244]" width="460" color="#B4B4B4FF">
+            <Font role="font" uri="font:SystemFontFile" size="19" />
+        </Label>
+        <Label text="tyke.lol" translation="[702, 290]" width="460" color="#EBEBEBFF">
+            <Font role="font" uri="font:MediumSystemFontFile" size="20" />
+        </Label>
+        <Label text="Website" translation="[702, 316]" width="460" color="#8C8C8CFF">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
+        </Label>
+        <Label text="github.com/txkex" translation="[702, 356]" width="460" color="#EBEBEBFF">
+            <Font role="font" uri="font:MediumSystemFontFile" size="20" />
+        </Label>
+        <Label text="GitHub" translation="[702, 382]" width="460" color="#8C8C8CFF">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
+        </Label>
+        <Label translation="[702, 430]" width="456" wrap="true" color="#B4B4B4FF"
+            text="The look, themes, Music tab, likes, comments and player controls.">
+            <Font role="font" uri="font:SystemFontFile" size="17" />
+        </Label>
+        <Label text="Press Back to return" translation="[0, 660]" width="1280" horizAlign="center" color="#6E6E6EFF">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
+        </Label>
+    </children>
+</component>

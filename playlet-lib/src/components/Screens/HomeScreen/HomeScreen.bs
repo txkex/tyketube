@@ -4,11 +4,27 @@ import "pkg:/components/Navigation/Navigation.bs"
 import "pkg:/source/utils/FocusManagement.bs"
 import "pkg:/source/utils/Locale.bs"
 import "pkg:/source/utils/RemoteKeys.bs"
+import "pkg:/source/utils/Types.bs"
 
 function Init()
     m.top.focusable = true
     m.rowList = m.top.FindNode("rowList")
     m.rowList.screen = m.top
+    m.chips = m.top.FindNode("chips")
+    m.chipIndex = 0 ' "All"
+end function
+
+' TykeTube chips: label -> the section ids of the home layout to show ("" = the whole home layout,
+' "music" = the Music tab's rows).
+function ChipDefinitions() as object
+    return [
+        { label: "All", sections: "" }
+        { label: "Subscriptions", sections: ["subscriptions"] }
+        { label: "Music", sections: "music" }
+        { label: "Gaming", sections: ["trending_gaming"] }
+        { label: "Live", sections: ["trending_livestreams"] }
+        { label: "Popular", sections: ["popular"] }
+    ]
 end function
 
 function OnNodeReady()
@@ -17,6 +33,20 @@ function OnNodeReady()
 
     m.rowList@.BindNode()
 
+    if m.top.showChips
+        labels = []
+        for each chip in ChipDefinitions()
+            labels.Push(chip.label)
+        end for
+        m.chips.items = labels
+        m.chips.selectedIndex = m.chipIndex
+        m.chips.focusedIndex = m.chipIndex
+        m.chips.observeField("activated", FuncName(OnChipActivated))
+    else
+        m.chips.visible = false
+        m.rowList.translation = [0, 72]
+    end if
+
     ' TODO:P1 home screen should only be refreshed when the user navigates to it
     ' (similar to bookmarks screen)
     m.preferences.observeFieldScoped("misc.home_screen_layout", FuncName(OnHomeLayoutChange))
@@ -24,8 +54,44 @@ function OnNodeReady()
 end function
 
 function OnHomeLayoutChange() as void
-    m.rowList.feeds = HomeScreenUtils.GetFeed(m.top.feedFile, m.preferences)
+    m.rowList.feeds = FeedsForChip(m.chipIndex)
 end function
+
+function FeedsForChip(index as integer) as object
+    sections = ""
+    if m.top.showChips
+        sections = ChipDefinitions()[index].sections
+    end if
+    if IsString(sections) and sections = "music"
+        return HomeScreenUtils.GetFeed("libpkg:/config/music_layout.yaml", m.preferences)
+    end if
+    feed = HomeScreenUtils.GetFeed(m.top.feedFile, m.preferences)
+    if not IsArray(sections)
+        return feed
+    end if
+    ' a topic chip shows its sections even if they are turned off in "Edit home screen"
+    all = HomeScreenUtils.GetFeed(m.top.feedFile, invalid)
+    picked = []
+    for each section in all
+        for each id in sections
+            if section.id = id
+                picked.Push(section)
+            end if
+        end for
+    end for
+    return picked
+end function
+
+function OnChipActivated() as void
+    index = m.chips.activated
+    if index = m.chipIndex
+        return
+    end if
+    m.chipIndex = index
+    m.chips.selectedIndex = index
+    m.rowList.feeds = FeedsForChip(index)
+end function
+
 
 function OnFocusChange() as void
     if not m.top.focus
@@ -35,6 +101,16 @@ function OnFocusChange() as void
 end function
 
 function OnKeyEvent(key as string, press as boolean) as boolean
+    ' TykeTube: Up from the top row reaches the chips; Down from the chips returns to the rows.
+    if press and m.top.showChips
+        if key = RemoteKeys.Up and m.rowList.isInFocusChain()
+            NodeSetFocus(m.chips, true)
+            return true
+        else if key = RemoteKeys.Down and m.chips.isInFocusChain()
+            NodeSetFocus(m.rowList, true)
+            return true
+        end if
+    end if
     if NavigationKeyHandler(key, press).handled
         return true
     end if

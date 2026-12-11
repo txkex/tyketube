@@ -4,6 +4,10 @@ import "pkg:/components/Web/WebServer/Http/HttpRouter.bs"
 namespace Http
 
     class PlayletInvidiousBackendRouter extends HttpRouter
+        ' TykeTube: cached Music page (see GetTrending)
+        private tykeMusicCache = invalid
+        private tykeMusicClock = invalid
+
 
         function new(server as object)
             super()
@@ -250,7 +254,19 @@ namespace Http
                 type: request.query.type
             }
 
-            result = InnertubeService.GetTrending(options)
+            ' TykeTube: every Music row asks for the same page; fetch it once and reuse it for 20 minutes.
+            isMusic = LCase(ValidString(request.query.type)) = "music"
+            result = invalid
+            if isMusic and not raw and m.tykeMusicCache <> invalid and m.tykeMusicClock.TotalSeconds() < 1200
+                result = m.tykeMusicCache
+            end if
+            if result = invalid
+                result = InnertubeService.GetTrending(options)
+                if isMusic and not raw and result.error = invalid
+                    m.tykeMusicCache = result
+                    m.tykeMusicClock = CreateObject("roTimespan")
+                end if
+            end if
             if raw
                 response.Json(result)
                 return true
@@ -270,7 +286,23 @@ namespace Http
                 return true
             end if
 
-            response.Json(ValidArray(result.feeds[0].items))
+            ' TykeTube: "shelf" picks one row of the page by (part of) its title, e.g. "Top Charts".
+            shelf = LCase(ValidString(request.query.shelf))
+            feed = result.feeds[0]
+            if shelf <> ""
+                feed = invalid
+                for each candidate in result.feeds
+                    if LCase(ValidString(candidate.title)).InStr(shelf) >= 0
+                        feed = candidate
+                        exit for
+                    end if
+                end for
+                if feed = invalid
+                    response.Json([])
+                    return true
+                end if
+            end if
+            response.Json(ValidArray(feed.items))
 
             if result.DoesExist("cache-control")
                 response.headers["cache-control"] = result["cache-control"]
@@ -320,7 +352,13 @@ namespace Http
                 options.continuation = continuation
             end if
 
-            result = InnertubeService.GetHome(options)
+            ' TykeTube: music=true asks the TV app's Music page instead (personalised when signed in)
+            isMusic = request.query.music = "true"
+            if isMusic
+                result = InnertubeService.GetBrowseAuthenticatedPage("FEtopics_music", options)
+            else
+                result = InnertubeService.GetHome(options)
+            end if
             if result.error <> invalid
                 response.Json(result)
                 response.http_code = 500
@@ -335,9 +373,40 @@ namespace Http
                 return true
             end if
 
+            if isMusic
+                response.Json(m.TykeMergeMusicFeeds(result.feeds))
+                return true
+            end if
+
             response.Json(result.feeds[0])
 
             return true
+        end function
+
+        ' The music page's rows, minus the charts/new-release rows the Music tab already shows, as one list.
+        function TykeMergeMusicFeeds(feeds as object) as object
+            items = []
+            seen = {}
+            for round = 0 to 1
+                for each feed in feeds
+                    title = LCase(ValidString(feed.title))
+                    generic = title.InStr("top ") >= 0 or title.InStr("chart") >= 0 or title.InStr("new release") >= 0
+                    ' round 0: personal rows only; round 1 (only if nothing found): everything
+                    if (round = 0 and generic) or (round = 1 and items.Count() > 0)
+                        continue for
+                    end if
+                    if IsArray(feed.items)
+                        for each item in feed.items
+                            id = ValidString(item.videoId) + ValidString(item.playlistId)
+                            if id <> "" and not seen.DoesExist(id)
+                                seen[id] = true
+                                items.Push(item)
+                            end if
+                        end for
+                    end if
+                end for
+            end for
+            return { items: items }
         end function
 
         @get("/playlet-invidious-backend/api/v1/search/suggestions")

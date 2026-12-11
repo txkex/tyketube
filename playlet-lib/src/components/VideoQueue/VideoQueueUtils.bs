@@ -108,28 +108,50 @@ namespace VideoQueueUtils
             return true
         end if
 
-        if preferences["playback.autoplay"] <> true
+        recommendedVideo = PickNextRecommended(videoQueue, preferences)
+        if recommendedVideo = invalid
             return false
+        end if
+        PlayRecommended(videoQueue, invidiousNode, recommendedVideo)
+        return true
+    end function
+
+    ' TykeTube: the recommended video autoplay would play next, or invalid. Honors playback.autoplay, and
+    ' playback.autoplay_same_channel (default on): only a video from the channel you are watching qualifies,
+    ' so a night of autoplay can't drift into unrelated videos.
+    function PickNextRecommended(videoQueue as object, preferences as object) as object
+        if preferences["playback.autoplay"] <> true
+            return invalid
         end if
 
         player = videoQueue.player
         if player = invalid
-            return false
+            return invalid
         end if
 
         content = player.content
         if content = invalid
-            return false
+            return invalid
         end if
 
         metadata = content.metadata
         if metadata = invalid
-            return false
+            return invalid
         end if
 
         recommendedVideos = metadata.recommendedVideos
         if not IsArray(recommendedVideos) or recommendedVideos.Count() = 0
-            return false
+            return invalid
+        end if
+
+        sameChannelOnly = preferences["playback.autoplay_same_channel"] <> false
+        channelId = ValidString(metadata.authorId)
+        if channelId = "" and IsAssociativeArray(metadata.tyke)
+            channelId = ValidString(metadata.tyke.channelId)
+        end if
+        if sameChannelOnly and channelId = ""
+            ' unknown channel: refuse rather than drift.
+            return invalid
         end if
 
         queueContent = videoQueue.content
@@ -141,20 +163,26 @@ namespace VideoQueueUtils
             if videoId = invalid
                 continue for
             end if
+            if sameChannelOnly and ValidString(recommendedVideo.authorId) <> channelId
+                continue for
+            end if
 
             existingVideo = queueContent.findNode(videoId)
             if existingVideo <> invalid
                 continue for
             end if
 
-            LogInfo(`Playing next recommended video (${videoId})`)
-            instance = invidiousNode@.GetInstance()
-            node = InvidiousContent.ToVideoContentNode(invalid, recommendedVideo, instance)
-            videoQueue.playVideo = node
-            return true
+            return recommendedVideo
         end for
 
-        return false
+        return invalid
+    end function
+
+    function PlayRecommended(videoQueue as object, invidiousNode as object, recommendedVideo as object) as void
+        LogInfo(`Playing next recommended video (${recommendedVideo.videoId})`)
+        instance = invidiousNode@.GetInstance()
+        node = InvidiousContent.ToVideoContentNode(invalid, recommendedVideo, instance)
+        videoQueue.playVideo = node
     end function
 
 end namespace

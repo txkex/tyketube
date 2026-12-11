@@ -53,7 +53,7 @@
         <Timer id="liveEdgeClock" duration="1" repeat="true" />
 
         <!-- ===================== coordinator-owned animations ===================== -->
-        <Animation id="chromeFadeIn" duration="0.5" easeFunction="linear">
+        <Animation id="chromeFadeIn" duration="0.2" easeFunction="linear">
             <FloatFieldInterpolator id="chromeFadeInInterp" key="[0.0, 1.0]" keyValue="[0.0, 1.0]" fieldToInterp="Chrome.opacity" />
         </Animation>
         <Animation id="chromeFadeOut" duration="0.3" easeFunction="linear">
@@ -89,17 +89,19 @@
                  Clock component: it self-ticks once a minute, so it needs no coordinator gating (the player
                  disposes it on close). -->
             <Group id="titleArea">
-                <!-- Static wrapped title (up to 3 lines) instead of a marquee: a ScrollingLabel repaints the
-                     whole HUD continuously (~25fps) for as long as the chrome is up. The LayoutGroup keeps the
-                     secondary title flowing under however many lines the title takes. -->
-                <LayoutGroup translation="[68, 40]" layoutDirection="vert" itemSpacings="[5]">
-                    <Label id="titleLabel" width="900" wrap="true" maxLines="3"
+                <!-- TykeTube layout: logo top-left, title + channel line at the bottom above the buttons.
+                     Static wrapped title (up to 2 lines) instead of a marquee: a ScrollingLabel repaints the
+                     whole HUD continuously (~25fps) for as long as the chrome is up. The LayoutGroup is
+                     bottom-anchored (vertAlignment="bottom") so a 1- or 2-line title never runs into the row. -->
+                <Poster id="tykeLogo" uri="pkg:/images/logo-dark.png" width="135" height="40" translation="[68, 30]" />
+                <LayoutGroup translation="[68, 540]" layoutDirection="vert" vertAlignment="bottom" itemSpacings="[6]">
+                    <Label id="titleLabel" width="1100" wrap="true" maxLines="2"
                         color="0xFEFEFEFF" horizAlign="left">
                         <Font role="font" uri="font:BoldSystemFontFile" size="30" />
                     </Label>
-                    <Label id="secondaryTitleLabel" width="900" height="26"
+                    <Label id="secondaryTitleLabel" width="1100" height="26"
                         color="0xFEFEFEFF" horizAlign="left" vertAlign="top" wrap="false">
-                        <Font role="font" uri="font:SystemFontFile" size="24" />
+                        <Font role="font" uri="font:SystemFontFile" size="22" />
                     </Label>
                 </LayoutGroup>
                 <Clock id="clock" />
@@ -110,6 +112,11 @@
             <!-- Round-icon control buttons above the trackbar; virtual focus, self-positions its clusters,
                  visible only while idle + chrome up. -->
             <ButtonRow id="buttonRow" />
+
+            <!-- TykeTube: Down from the bar opens the More panel. -->
+            <Label id="tykeMoreHint" text="Press Down for more videos &amp; description" translation="[0, 688]" width="1280" height="26" horizAlign="center" color="#B4B4B4FF">
+                <Font role="font" uri="font:SystemFontFile" size="16" />
+            </Label>
         </Group>
 
         <!-- ===================== LoadBufferSpinner (OUTSIDE Chrome) ===================== -->
@@ -120,6 +127,33 @@
         <!-- ===================== LargePause (explicit-pause poster; OUTSIDE Chrome) ===================== -->
         <!-- Coordinator pulses `trigger` only on an explicit pause-from-playing, `cancel` on resume. Not chrome-gated. -->
         <LargePause id="largePause" />
+
+        <!-- ===================== TykeTube overlays (OUTSIDE Chrome; TykePlayer.bs) ===================== -->
+        <Timer id="tykeToastTimer" duration="2.5" repeat="false" />
+        <Timer id="tykeSleepTimer" duration="1800" repeat="false" />
+        <Timer id="tykeUpNextTimer" duration="1" repeat="true" />
+        <CommentsPanel id="tykeComments" />
+        <SettingsSheet id="tykeSettings" />
+        <UpNextCard id="tykeUpNext" />
+        <MorePanel id="tykeMore" />
+        <!-- TykeTube "Dim screen": black over the picture, audio keeps playing; any button undims -->
+        <Group id="tykeDim" visible="false">
+            <Rectangle width="1280" height="720" color="0x000000FF" />
+            <Label id="tykeDimHint" translation="[0, 330]" width="1280" height="60" horizAlign="center" color="0x5A5A5AFF"
+                text="Screen dimmed. Audio keeps playing.&#10;Press any button to turn the picture back on.">
+                <Font role="font" uri="font:SystemFontFile" size="20" />
+            </Label>
+            <Label id="tykeDimTitle" translation="[68, 650]" width="1144" height="26" color="0x3C3C3CFF">
+                <Font role="font" uri="font:SystemFontFile" size="16" />
+            </Label>
+        </Group>
+        <Timer id="tykeDimHintTimer" duration="6" repeat="false" />
+        <Group id="tykeToast" visible="false">
+            <Rectangle id="tykeToastBg" width="300" height="44" color="0x1C1C1EEE" />
+            <Label id="tykeToastLabel" height="44" vertAlign="center" color="0xFFFFFFFF">
+                <Font role="font" uri="font:BoldSystemFontFile" size="18" />
+            </Label>
+        </Group>
 
     </children>
 </component>

@@ -1,0 +1,116 @@
+import "pkg:/source/utils/Types.bs"
+
+const ROW_HEIGHT = 52
+const SHEET_WIDTH = 440
+const OPTIONS_WIDTH = 280
+const RIGHT_X = 1212
+const BOTTOM_Y = 610
+const PANEL_COLOR = "#1C1C1EF7"
+const FOCUS_COLOR = "#EBEBEB26"
+
+function Init()
+    m.top.visible = false
+    m.sheet = m.top.findNode("sheet")
+    m.optionsGroup = m.top.findNode("optionsGroup")
+    m.top.ObserveField("shown", FuncName(OnShown))
+    for each field in ["items", "focusedIndex", "options", "optionsShown", "optionFocusedIndex", "checkedOption"]
+        m.top.ObserveField(field, FuncName(Repaint))
+    end for
+end function
+
+function OnShown() as void
+    m.top.visible = m.top.shown
+    Repaint()
+end function
+
+function Repaint() as void
+    if not m.top.shown
+        return
+    end if
+    items = m.top.items
+    if not IsArray(items)
+        items = []
+    end if
+    DrawList(m.sheet, items, SHEET_WIDTH, RIGHT_X - SHEET_WIDTH, m.top.focusedIndex, -1, not m.top.optionsShown, true)
+
+    m.optionsGroup.visible = m.top.optionsShown
+    if m.top.optionsShown
+        options = m.top.options
+        if not IsArray(options)
+            options = []
+        end if
+        rows = []
+        for each option in options
+            rows.Push({ label: option, value: "" })
+        end for
+        DrawList(m.optionsGroup, rows, OPTIONS_WIDTH, RIGHT_X - SHEET_WIDTH - 16 - OPTIONS_WIDTH, m.top.optionFocusedIndex, m.top.checkedOption, true, false)
+    end if
+end function
+
+' Rebuild one list panel, bottom-anchored at BOTTOM_Y. Lists are short (< 10 rows), so a rebuild is cheap.
+function DrawList(group as object, rows as object, width as integer, x as integer, focused as integer, checked as integer, active as boolean, showValues as boolean) as void
+    while group.getChildCount() > 0
+        group.removeChildIndex(0)
+    end while
+    height = rows.Count() * ROW_HEIGHT + 20
+    group.translation = [x, BOTTOM_Y - height]
+
+    bg = CreateObject("roSGNode", "Rectangle")
+    bg.width = width
+    bg.height = height
+    bg.color = PANEL_COLOR
+    group.appendChild(bg)
+
+    for i = 0 to rows.Count() - 1
+        y = 10 + i * ROW_HEIGHT
+        if i = focused
+            focus = CreateObject("roSGNode", "Rectangle")
+            focus.width = width
+            focus.height = ROW_HEIGHT
+            focus.translation = [0, y]
+            if active
+                focus.color = FOCUS_COLOR
+            else
+                focus.color = "#EBEBEB10"
+            end if
+            group.appendChild(focus)
+            if active
+                bar = CreateObject("roSGNode", "Rectangle")
+                bar.width = 4
+                bar.height = ROW_HEIGHT
+                bar.translation = [0, y]
+                bar.color = "#EBEBEBFF"
+                group.appendChild(bar)
+            end if
+        end if
+
+        label = ValidString(rows[i].label)
+        if i = checked
+            label = "•  " + label ' the Roku system font has "•" (Playlet already uses it); a check mark may not render
+        end if
+        group.appendChild(MakeLabel(label, 22, y, width - 44, "left", i = checked or (i = focused and active)))
+        if showValues
+            group.appendChild(MakeLabel(ValidString(rows[i].value), 22, y, width - 44, "right", false, "#AAAAAAFF"))
+        end if
+    end for
+end function
+
+function MakeLabel(text as string, x as integer, y as integer, width as integer, align as string, bold as boolean, color = "#EBEBEBFF" as string) as object
+    label = CreateObject("roSGNode", "Label")
+    label.text = text
+    label.translation = [x, y]
+    label.width = width
+    label.height = ROW_HEIGHT
+    label.vertAlign = "center"
+    label.horizAlign = align
+    label.color = color
+    font = CreateObject("roSGNode", "Font")
+    if bold
+        font.uri = "font:BoldSystemFontFile"
+    else
+        font.uri = "font:SystemFontFile"
+    end if
+    font.size = 20
+    label.font = font
+    return label
+end function

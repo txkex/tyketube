@@ -1,6 +1,7 @@
 <component name="VideoPlayerButton" extends="Group">
-    <!-- Round icon button. Focus is virtual: `focused` is an input driven by the coordinator (real focus
-         stays on the Video node), so this never joins the SceneGraph focus chain. -->
+    <!-- Round icon button, or a pill (icon + text) when `text` is set. Focus is virtual: `focused` is an input
+         driven by the coordinator (real focus stays on the Video node), so this never joins the SceneGraph
+         focus chain. `buttonWidth` is an output: the laid-out width, read by ButtonRow to position the row. -->
     <interface>
         <field id="backgroundColor" type="color" value="#3C3C3C" />
         <field id="focusedBackgroundColor" type="color" value="#DDDDDD" />
@@ -12,6 +13,10 @@
         <field id="iconColor" type="color" value="#DDDDDD" />
         <field id="focusedIconColor" type="color" value="#262626" />
 
+        <!-- TykeTube: optional label; a non-empty text turns the round button into a pill. -->
+        <field id="text" type="string" value="" />
+        <field id="buttonWidth" type="integer" value="42" />
+
         <field id="focused" type="boolean" value="false" />
         <!-- pulse the scale nudge: confirms a press that didn't move focus (Left/Right at the row's end,
              Up at the top tier). -->
@@ -19,10 +24,15 @@
     </interface>
     <children>
         <Group id="anchor">
-            <Poster id="background" uri="pkg:/images/icons/player/white-circle.png" width="42" height="42">
-                <Poster id="icon" width="42" height="42" />
-                <Poster id="icon2" width="42" height="42" visible="false" />
-            </Poster>
+            <!-- pill = left cap + middle + right cap, all tinted the same; a round button shows only the left cap. -->
+            <Rectangle id="middle" translation="[21, 0]" width="0" height="42" color="#FFFFFF" visible="false" />
+            <Poster id="rightCap" uri="pkg:/images/icons/player/white-circle.png" width="42" height="42" visible="false" />
+            <Poster id="background" uri="pkg:/images/icons/player/white-circle.png" width="42" height="42" />
+            <Poster id="icon" width="42" height="42" />
+            <Poster id="icon2" width="42" height="42" visible="false" />
+            <Label id="label" translation="[40, 0]" height="42" vertAlign="center" horizAlign="left">
+                <Font role="font" uri="font:BoldSystemFontFile" size="18" />
+            </Label>
         </Group>
         <!-- subtle ButtonEx-style scale pulse, played on focus gain and on `nudge`. -->
         <Animation id="nudgeAnim" optional="true" duration="0.15">

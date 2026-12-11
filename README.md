@@ -1,3 +1,23 @@
+# TykeTube
+
+TykeTube is an ad-free YouTube app for Roku by Tyke ([tyke.lol](https://tyke.lol)).
+It is a modified version of [Playlet](https://github.com/iBicha/playlet) by Brahim Hadriche,
+and almost all of the app is Playlet's work. Licensed under AGPL-3.0, like Playlet.
+
+What TykeTube changes: a new look with seven themes and animated backgrounds, a Music tab,
+likes, dislikes and comments in the player, calmer player controls, and a two-pane Settings screen.
+
+- Build: `powershell -ExecutionPolicy Bypass -File build-tyketube.ps1` → `dist/TykeTube.zip`
+- Install: see [INSTALL-TykeTube.md](INSTALL-TykeTube.md)
+- Credits and licence notes: [NOTICE-TykeTube.md](NOTICE-TykeTube.md)
+- Privacy: [PRIVACY.md](PRIVACY.md)
+
+Not affiliated with YouTube or Google.
+
+---
+
+The original Playlet README follows.
+
 <!-- markdownlint-disable MD033 MD041 -->
 <p align="center">
   <img src="docs/banner.png" style="display:block;text-align:center" alt="Playlet Logo" width="800"/>

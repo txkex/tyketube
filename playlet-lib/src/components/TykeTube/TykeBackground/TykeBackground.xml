@@ -1,0 +1,30 @@
+<component name="TykeBackground" extends="Group" includes="AutoBind">
+    <!-- TykeTube themed backdrop: a solid theme colour plus three soft glows that drift and breathe.
+         Sits behind every screen; the motion stops while a video is full screen or when turned off. -->
+    <interface>
+        <field id="preferences" type="node" bind="/Preferences" />
+        <field id="videoContainer" type="node" bind="/VideoContainer" />
+    </interface>
+    <children>
+        <Rectangle id="base" width="1280" height="720" color="#161616FF" />
+        <Poster id="glow1" uri="pkg:/images/tyke-glow.png" width="1000" height="1000" opacity="0.6" translation="[560, -420]" />
+        <Poster id="glow2" uri="pkg:/images/tyke-glow.png" width="900" height="900" opacity="0.55" translation="[-200, 200]" />
+        <Poster id="glow3" uri="pkg:/images/tyke-glow.png" width="760" height="760" opacity="0.4" translation="[360, 60]" />
+        <!-- each glow travels a big loop across the screen (20-30 s per lap) -->
+        <Animation id="drift1" duration="20" repeat="true" easeFunction="linear">
+            <Vector2DFieldInterpolator key="[0.0, 0.25, 0.5, 0.75, 1.0]"
+                keyValue="[[560, -420], [100, -250], [-100, 150], [500, 100], [560, -420]]" fieldToInterp="glow1.translation" />
+            <FloatFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[0.6, 0.3, 0.6]" fieldToInterp="glow1.opacity" />
+        </Animation>
+        <Animation id="drift2" duration="26" repeat="true" easeFunction="linear">
+            <Vector2DFieldInterpolator key="[0.0, 0.25, 0.5, 0.75, 1.0]"
+                keyValue="[[-200, 200], [400, 250], [700, -200], [100, -300], [-200, 200]]" fieldToInterp="glow2.translation" />
+            <FloatFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[0.3, 0.6, 0.3]" fieldToInterp="glow2.opacity" />
+        </Animation>
+        <Animation id="drift3" duration="31" repeat="true" easeFunction="linear">
+            <Vector2DFieldInterpolator key="[0.0, 0.25, 0.5, 0.75, 1.0]"
+                keyValue="[[360, 60], [750, 200], [450, -350], [-150, -100], [360, 60]]" fieldToInterp="glow3.translation" />
+            <FloatFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[0.45, 0.2, 0.45]" fieldToInterp="glow3.opacity" />
+        </Animation>
+    </children>
+</component>

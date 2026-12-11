@@ -1,0 +1,18 @@
+<component name="ThemePickerControl" extends="Group">
+    <!-- TykeTube: theme swatches. Moving Left/Right applies the theme immediately (live preview). -->
+    <interface>
+        <field id="displayText" type="string" alias="title.text" />
+        <field id="description" type="string" alias="desc.text" />
+        <function name="BindPreference" />
+    </interface>
+    <children>
+        <Poster id="rowBg" uri="pkg:/images/white.$$RES$$.9.png" translation="[-14, -10]" width="780" height="70" blendColor="#EBEBEBFF" opacity="0" />
+        <Label id="title" width="740" height="28" color="#EBEBEBFF">
+            <Font role="font" uri="font:MediumSystemFontFile" size="20" />
+        </Label>
+        <Label id="desc" translation="[0, 28]" width="740" height="24" color="#B4B4B4FF">
+            <Font role="font" uri="font:SystemFontFile" size="16" />
+        </Label>
+        <Group id="swatches" translation="[0, 74]" />
+    </children>
+</component>

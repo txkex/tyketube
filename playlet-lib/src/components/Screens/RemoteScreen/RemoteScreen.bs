@@ -45,8 +45,10 @@ function OnNodeReady()
     SetNavigation(m.linkWithTvButton, RemoteKeys.Up, m.linkWithWifiButton)
     SetNavigation(m.linkWithWifiButton, RemoteKeys.Up, m.webAppButton)
 
-    SetNavigation(invalid, RemoteKeys.Back, m.navBar)
-    SetNavigation(invalid, RemoteKeys.Left, m.navBar)
+    if not m.top.embedded
+        SetNavigation(invalid, RemoteKeys.Back, m.navBar)
+        SetNavigation(invalid, RemoteKeys.Left, m.navBar)
+    end if
 
     address = m.webserver@.GetServerAddress()
     isValidAddress = not StringUtils.IsNullOrEmpty(address)

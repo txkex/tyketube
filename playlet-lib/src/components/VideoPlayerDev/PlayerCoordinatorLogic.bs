@@ -48,7 +48,13 @@ namespace PlayerCoordinatorLogic
     ' (m.buttons / its buttonCount field) — there is no separate count constant to keep in sync.
     enum PlayerButton
         PlayPause = 0
-        Minimize = 1
+        Like = 1
+        Dislike = 2
+        Comments = 3
+        Channel = 4
+        Captions = 5
+        Settings = 6
+        Minimize = 7
     end enum
 
     ' The two focus targets above/at the trackbar: the bar itself (Left/Right scrub, the cursor grows) and the

@@ -165,7 +165,7 @@
         <translation>Por favor, note que uma conta Invidious é diferente de uma conta do YouTube.</translation>
     </message>
     <message>
-        <source>Do you want to exit Playlet?</source>
+        <source>Do you want to exit TykeTube?</source>
         <translation>Você quer sair do Playlet?</translation>
     </message>
     <message>
@@ -213,7 +213,7 @@
         <translation>Erro ao carregar o feed</translation>
     </message>
     <message>
-        <source>Invidious instance to use. Example: https://example.com. Find more instances at %INVIDIOUS_PUBLIC_INSTANCES%</source>
+        <source>Your Invidious server. Find one at %INVIDIOUS_PUBLIC_INSTANCES%</source>
         <translation>Instância Invidious para usar. Exemplo: https://example.com. Encontre mais casos em %INVIDIOUS_PUBLIC_INSTANCES%</translation>
     </message>
     <message>
@@ -413,7 +413,7 @@
         <translation>Erro de código de TV</translation>
     </message>
     <message>
-        <source>Playback preferences</source>
+        <source>Video playback</source>
         <translation>Preferências de reprodução</translation>
     </message>
     <message>
@@ -433,7 +433,7 @@
         <translation>Instância</translation>
     </message>
     <message>
-        <source>Invidious instance to use. Example: https://example.com</source>
+        <source>Your Invidious server address</source>
         <translation>Instância Invidious para usar. Exemplo: https://example.com</translation>
     </message>
     <message>
@@ -453,7 +453,7 @@
         <translation>Nunca</translation>
     </message>
     <message>
-        <source>Enable SponsorBlock</source>
+        <source>Skip sponsor segments</source>
         <translation>Ativar SponsorBlock</translation>
     </message>
     <message>
@@ -485,7 +485,7 @@
         <translation>Acesso exclusivo</translation>
     </message>
     <message>
-        <source>This will restart Playlet.</source>
+        <source>This will restart TykeTube.</source>
         <translation>Isso vai reiniciar o Playlet.</translation>
     </message>
     <message>
@@ -617,7 +617,7 @@
         <translation>Por favor, note que marcadores é um recurso experimental.</translation>
     </message>
     <message>
-        <source>Playlet Web App</source>
+        <source>TykeTube Web App</source>
         <translation>Playlet Web App</translation>
     </message>
     <message>
@@ -645,11 +645,11 @@
         <translation>Qualidade preferida</translation>
     </message>
     <message>
-        <source>Invidious preferences</source>
+        <source>Invidious server</source>
         <translation>Preferências do Invidious</translation>
     </message>
     <message>
-        <source>Proxy videos through the Invidious server. This is useful if videos are geoblocked.</source>
+        <source>Stream through the Invidious server (helps with region blocks)</source>
         <translation>Vídeos proxy através do servidor Invidious. Isso é útil se os vídeos forem bloqueados geograficamente.</translation>
     </message>
     <message>
@@ -657,7 +657,7 @@
         <translation>Ativar o histórico de pesquisa</translation>
     </message>
     <message>
-        <source>Clear search history from Playlet. This affects the search suggestions. This does not affect the watch history on Invidious.</source>
+        <source>Delete your saved searches</source>
         <translation>Limpar histórico de pesquisa da Playlet. Isso afeta as sugestões de pesquisa. Isso não afeta o histórico de assistido no Invidious.</translation>
     </message>
     <message>
@@ -673,15 +673,15 @@
         <translation>Editar a tela inicial</translation>
     </message>
     <message>
-        <source>Misc. preferences</source>
+        <source>Other options</source>
         <translation>Preferências de Diversos</translation>
     </message>
     <message>
-        <source>Show a notification when a video is added to the queue</source>
+        <source>Show a message when a video is queued</source>
         <translation>Mostrar uma notificação quando um vídeo é adicionado à fila</translation>
     </message>
     <message>
-        <source>The version of Playlet Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.</source>
+        <source>The version of TykeTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.</source>
         <translation>A versão do Playlet Lib para usar. Estes correspondem a lançamentos marcados no Github. As versões que não têm um arquivo playlet-lib.zip estão desativadas.</translation>
     </message>
     <message>
@@ -829,7 +829,7 @@
         <translation>Para adicionar favoritos, selecione um vídeo, lista de reprodução ou canal e adicione como marcador.</translation>
     </message>
     <message>
-        <source>Thank you for using Playlet.</source>
+        <source>Thank you for using TykeTube.</source>
         <translation>Obrigado por usar o Playlet.</translation>
     </message>
     <message>
@@ -845,11 +845,11 @@
         <translation>Aplicar</translation>
     </message>
     <message>
-        <source>Are you sure you want to change the Playlet Library version to %1?</source>
+        <source>Are you sure you want to change the TykeTube Library version to %1?</source>
         <translation>Você tem certeza de que deseja alterar a versão da blibioteca Playlet para %1?</translation>
     </message>
     <message>
-        <source>Playlet Library version changed. Playlet will now restart.</source>
+        <source>TykeTube Library version changed. TykeTube will now restart.</source>
         <translation>A versão da blibioteca Playlet foi alterada. O Playlet agora será reiniciado.</translation>
     </message>
     <message>
@@ -1057,7 +1057,7 @@
         <translation>Cache foi limpo.</translation>
     </message>
     <message>
-        <source>Clear cache from cachefs: and tmp:</source>
+        <source>Fixes stuck or missing content</source>
         <translation>Limpar cache de cachefs: e tmp:</translation>
     </message>
     <message>
@@ -1145,11 +1145,11 @@
         <translation>Para adicionar marcadores, segure &quot;OK&quot; em um vídeo, lista de reprodução ou canal.</translation>
     </message>
     <message>
-        <source>Use Playlet Remote in the browser</source>
+        <source>Use TykeTube Remote in the browser</source>
         <translation>Use Playlet Remote no navegador</translation>
     </message>
     <message>
-        <source>Cast from the YouTube app to Playlet</source>
+        <source>Cast from the YouTube app to TykeTube</source>
         <translation>Transmitir do aplicativo do YouTube para Playlet</translation>
     </message>
     <message>
@@ -1169,7 +1169,7 @@
         <translation>Carregando...</translation>
     </message>
     <message>
-        <source>When you finish a video, another plays automatically</source>
+        <source>Play another video when one ends</source>
         <translation>Quando você termina um vídeo, outro é reproduzido automaticamente</translation>
     </message>
     <message>
@@ -1181,7 +1181,7 @@
         <translation>SponsorBlock</translation>
     </message>
     <message>
-        <source>SponsorBlock preferences</source>
+        <source>Skip sponsors and intros</source>
         <translation>Preferências de SponsorBlock</translation>
     </message>
     <message>
@@ -1189,15 +1189,15 @@
         <translation>Mostrar notificações</translation>
     </message>
     <message>
-        <source>Show notifications when a segment is skipped</source>
+        <source>Show a message when skipping</source>
         <translation>Mostrar notificações quando um segmento é pulado</translation>
     </message>
     <message>
-        <source>Search history preferences</source>
+        <source>Saved searches</source>
         <translation>Preferências do histórico de pesquisa</translation>
     </message>
     <message>
-        <source>Enable/disable and reorder sections on the home screen</source>
+        <source>Choose and order the rows on Home</source>
         <translation>Ativar/desativar reordenar seções na tela inicial</translation>
     </message>
     <message>
@@ -1205,7 +1205,7 @@
         <translation>Notificações de filas</translation>
     </message>
     <message>
-        <source>Playlet Library version</source>
+        <source>TykeTube Library version</source>
         <translation>Versão da blibioteca do Playlet</translation>
     </message>
     <message>
@@ -1225,7 +1225,7 @@
         <translation>Cursos</translation>
     </message>
     <message>
-        <source>Playlet built-in backend</source>
+        <source>TykeTube built-in backend</source>
         <translation>Back-end integrado do playlet</translation>
     </message>
     <message>

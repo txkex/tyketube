@@ -1,0 +1,34 @@
+import "pkg:/source/utils/Types.bs"
+import "pkg:/source/utils/FocusManagement.bs"
+
+function Init()
+    m.top.focusable = true
+    m.top.itemSpacings = [8]
+    m.button = m.top.findNode("Button")
+    m.button.observeField("buttonSelected", FuncName(OnButtonSelected))
+end function
+
+function OnFocusChange() as void
+    if not m.top.focus
+        return
+    end if
+    NodeSetFocus(m.button, true)
+end function
+
+function BindPreference(_preferences as object, _key as string)
+    ' Not a stored setting: just a button.
+end function
+
+function OnButtonSelected() as void
+    appController = m.top.appController
+    if appController = invalid or m.top.screenName = ""
+        return
+    end if
+    subScreen = CreateObject("roSGNode", "TykeSubScreen")
+    subScreen.screenName = m.top.screenName
+    appController@.PushScreen(subScreen)
+    subScreen@.BindNode()
+end function
+
+function OnNodeReady()
+end function

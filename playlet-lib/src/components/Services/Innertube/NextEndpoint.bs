@@ -40,6 +40,11 @@ namespace Innertube
             return parsedResponse
         end if
 
+        ' TykeTube: likes, channel, subscribers, comments token, chapters, description.
+        if parsedResponse.error = invalid
+            ParseTykeExtras(payload, parsedResponse)
+        end if
+
         playerOverlayRenderer = ObjectUtils.Dig(payload, ["playerOverlays", "playerOverlayRenderer"])
         if not IsAssociativeArray(playerOverlayRenderer)
             LogWarn("Invalid playerOverlayRenderer", playerOverlayRenderer)
@@ -78,6 +83,129 @@ namespace Innertube
         end if
 
         return parsedResponse
+    end function
+
+    ' TykeTube: pull the watch-page extras out of a WEB /next response into parsedResponse.tyke, an AA:
+    '   likes ("19M"), channelId, channelName, channelThumbnail, subscriberCountText, viewCountText,
+    '   publishedText, description, commentsToken, chapters [{ title, startMs }].
+    ' Every field is optional: YouTube reshapes this JSON often, so a miss leaves the field out, never errors.
+    function ParseTykeExtras(payload as object, parsedResponse as object) as void
+        tyke = {}
+        contents = ObjectUtils.Dig(payload, ["contents", "twoColumnWatchNextResults", "results", "results", "contents"])
+        if IsArray(contents)
+            for each section in contents
+                if not IsAssociativeArray(section)
+                    continue for
+                end if
+                primary = section["videoPrimaryInfoRenderer"]
+                secondary = section["videoSecondaryInfoRenderer"]
+                itemSection = section["itemSectionRenderer"]
+                if IsAssociativeArray(primary)
+                    ParseTykePrimaryInfo(primary, tyke)
+                else if IsAssociativeArray(secondary)
+                    ParseTykeSecondaryInfo(secondary, tyke)
+                else if IsAssociativeArray(itemSection) and ValidString(itemSection["sectionIdentifier"]) = "comment-item-section"
+                    token = ObjectUtils.Dig(itemSection, ["contents", 0, "continuationItemRenderer", "continuationEndpoint", "continuationCommand", "token"])
+                    if IsString(token) and token <> ""
+                        tyke["commentsToken"] = token
+                    end if
+                end if
+            end for
+        end if
+
+        chapters = ParseTykeChapters(payload)
+        if chapters.Count() > 0
+            tyke["chapters"] = chapters
+        end if
+
+        parsedResponse["tyke"] = tyke
+    end function
+
+    function ParseTykePrimaryInfo(primary as object, tyke as object) as void
+        buttons = ObjectUtils.Dig(primary, ["videoActions", "menuRenderer", "topLevelButtons"])
+        if IsArray(buttons)
+            for each button in buttons
+                likes = ObjectUtils.Dig(button, ["segmentedLikeDislikeButtonViewModel", "likeButtonViewModel", "likeButtonViewModel", "toggleButtonViewModel", "toggleButtonViewModel", "defaultButtonViewModel", "buttonViewModel", "title"])
+                if IsString(likes) and likes <> ""
+                    tyke["likes"] = likes
+                    exit for
+                end if
+            end for
+        end if
+
+        views = ObjectUtils.Dig(primary, ["viewCount", "videoViewCountRenderer", "extraShortViewCount", "simpleText"])
+        if IsString(views) and views <> ""
+            tyke["viewCountText"] = views + " views"
+        end if
+        published = ParseText(primary["relativeDateText"])
+        if published = ""
+            published = ParseText(primary["dateText"])
+        end if
+        if published <> ""
+            tyke["publishedText"] = published
+        end if
+    end function
+
+    function ParseTykeSecondaryInfo(secondary as object, tyke as object) as void
+        owner = ObjectUtils.Dig(secondary, ["owner", "videoOwnerRenderer"])
+        if IsAssociativeArray(owner)
+            channelId = ObjectUtils.Dig(owner, ["navigationEndpoint", "browseEndpoint", "browseId"])
+            if IsString(channelId) and channelId <> ""
+                tyke["channelId"] = channelId
+            end if
+            name = ParseText(owner["title"])
+            if name <> ""
+                tyke["channelName"] = name
+            end if
+            subs = ParseText(owner["subscriberCountText"])
+            if subs <> ""
+                tyke["subscriberCountText"] = subs
+            end if
+            thumbs = ObjectUtils.Dig(owner, ["thumbnail", "thumbnails"])
+            if IsArray(thumbs) and thumbs.Count() > 0
+                url = ValidString(ObjectUtils.Dig(thumbs, [thumbs.Count() - 1, "url"]))
+                if url.Left(2) = "//"
+                    url = "https:" + url
+                end if
+                if url <> ""
+                    tyke["channelThumbnail"] = url
+                end if
+            end if
+        end if
+
+        description = ObjectUtils.Dig(secondary, ["attributedDescription", "content"])
+        if IsString(description) and description <> ""
+            tyke["description"] = description
+        end if
+    end function
+
+    function ParseTykeChapters(payload as object) as object
+        chapters = []
+        markers = ObjectUtils.Dig(payload, ["playerOverlays", "playerOverlayRenderer", "decoratedPlayerBarRenderer", "decoratedPlayerBarRenderer", "playerBar", "multiMarkersPlayerBarRenderer", "markersMap"])
+        if not IsArray(markers)
+            return chapters
+        end if
+        for each marker in markers
+            list = ObjectUtils.Dig(marker, ["value", "chapters"])
+            if not IsArray(list) or list.Count() = 0
+                continue for
+            end if
+            for each item in list
+                chapter = ObjectUtils.Dig(item, ["chapterRenderer"])
+                if not IsAssociativeArray(chapter)
+                    continue for
+                end if
+                startMs = chapter["timeRangeStartMillis"]
+                if not IsNumber(startMs)
+                    continue for
+                end if
+                chapters.Push({ title: ParseText(chapter["title"]), startMs: Int(startMs) })
+            end for
+            if chapters.Count() > 0
+                exit for
+            end if
+        end for
+        return chapters
     end function
 
 end namespace

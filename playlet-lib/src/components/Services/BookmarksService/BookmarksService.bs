@@ -219,6 +219,8 @@ function OnContentChange() as void
 end function
 
 function GetContextMenuOptionsForItem(item as object) as object
+    ' TykeTube: the Bookmarks tab is gone (replaced by Music), so don't offer bookmark actions.
+    return []
     options = []
     if item.type = "video"
         options.append(GetMenuForVideo(item))

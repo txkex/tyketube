@@ -1,0 +1,11 @@
+function Init()
+    m.top.focusable = true
+end function
+
+' Nothing to select here: keep real focus on the screen so Back reaches the screen that closes it.
+function OnFocusChange() as void
+    if m.top.focus
+        ' bs:disable-next-line NO_SET_FOCUS
+        m.top.setFocus(true)
+    end if
+end function

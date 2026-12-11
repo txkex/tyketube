@@ -1,0 +1,30 @@
+<component name="UpNextCard" extends="Group">
+    <!-- TykeTube "Up next" countdown card shown when a video ends and autoplay has a pick. Pure projection:
+         the coordinator owns the countdown timer and the keys. focusedButton: 0 = Play now, 1 = Cancel. -->
+    <interface>
+        <field id="shown" type="boolean" value="false" />
+        <field id="videoTitle" type="string" alias="videoTitle.text" />
+        <field id="channelText" type="string" alias="channelText.text" />
+        <field id="thumbnail" type="uri" alias="thumb.uri" />
+        <field id="secondsLeft" type="integer" value="5" />
+        <field id="focusedButton" type="integer" value="0" />
+    </interface>
+    <children>
+        <Rectangle width="1280" height="720" color="0x000000" opacity="0.7" />
+        <Group translation="[380, 90]">
+            <Label id="heading" width="520" height="34" horizAlign="center" color="0xBBBBBBFF">
+                <Font role="font" uri="font:SystemFontFile" size="22" />
+            </Label>
+            <Rectangle translation="[0, 44]" width="520" height="400" color="0x1C1C1EFF" />
+            <Poster id="thumb" translation="[0, 44]" width="520" height="292" loadDisplayMode="scaleToFill" />
+            <Label id="videoTitle" translation="[20, 346]" width="480" height="30" wrap="false">
+                <Font role="font" uri="font:BoldSystemFontFile" size="21" />
+            </Label>
+            <Label id="channelText" translation="[20, 380]" width="480" height="26" color="0xA8A8A8FF">
+                <Font role="font" uri="font:SystemFontFile" size="17" />
+            </Label>
+            <VideoPlayerButton id="playNow" translation="[120, 468]" iconUri="pkg:/images/icons/player/play.png" text="Play now" />
+            <VideoPlayerButton id="cancel" translation="[290, 468]" iconUri="pkg:/images/icons/player/minimize.png" text="Cancel" />
+        </Group>
+    </children>
+</component>
