@@ -77,6 +77,8 @@ h2{font-size:clamp(26px,3.5vw,38px);margin:0 0 10px;letter-spacing:-.3px}
 .step p{margin:0;color:var(--dim);font-size:15px}
 .step code{background:#262626;padding:2px 7px;border-radius:6px;color:#fff}
 
+.way{text-align:center;font-size:19px;color:#ff6b78;margin:34px 0 18px;font-weight:600}
+.step b{color:#fff}
 /* credits */
 .credits{background:linear-gradient(135deg,#1a0a0d,#121218);border:1px solid var(--line);border-radius:20px;padding:44px;display:flex;gap:40px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .credits p{margin:6px 0 0;color:var(--dim);max-width:560px}
@@ -138,9 +140,9 @@ footer .wrap{align-items:center}
       <a class="btn primary" href="https://my.roku.com/account/add/TYKETUBE">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         Add to Roku</a>
-      <a class="btn ghost" href="https://github.com/txkex/tyketube">View source</a>
+      <a class="btn ghost" href="https://github.com/txkex/tyketube/releases/latest/download/TykeTube.zip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>Download for sideloading</a>
     </div>
-    <div class="code">Or add it on your Roku with code <b>TYKETUBE</b></div>
+    <div class="code">Channel Store code <b>TYKETUBE</b> (after approval) &nbsp;·&nbsp; or sideload the zip now</div>
     <div class="themes" title="Seven themes">
       <i style="background:linear-gradient(135deg,#5a0010,#2a1040)" title="Midnight"></i>
       <i style="background:linear-gradient(135deg,#0a4a6a,#0a1a3a)" title="Ocean"></i>
@@ -188,11 +190,18 @@ footer .wrap{align-items:center}
 
 <section id="install"><div class="wrap">
   <h2 class="reveal">Install in a minute</h2>
-  <p class="sub reveal">Free. No account needed.</p>
+  <p class="sub reveal">Free. No account needed. Two ways to get it.</p>
+  <h3 class="way reveal">From the Roku Channel Store</h3>
   <div class="steps">
     <div class="step reveal"><h3>Open the link</h3><p>Go to <a href="https://my.roku.com/account/add/TYKETUBE">my.roku.com/account/add/TYKETUBE</a> and sign in to your Roku account.</p></div>
     <div class="step reveal"><h3>Add the app</h3><p>Confirm to add TykeTube. Or enter code <code>TYKETUBE</code> under "Add app with a code".</p></div>
     <div class="step reveal"><h3>Watch</h3><p>It shows up on your Roku home screen. Optionally sign in to YouTube for your subscriptions.</p></div>
+  </div>
+  <h3 class="way reveal">Sideload it now</h3>
+  <div class="steps">
+    <div class="step reveal"><h3>Turn on Developer Mode</h3><p>On the Roku remote press <b>Home ×3, Up ×2, Right, Left, Right, Left, Right</b>. Note the IP address and set a password.</p></div>
+    <div class="step reveal"><h3>Download the zip</h3><p>Get <a href="https://github.com/txkex/tyketube/releases/latest/download/TykeTube.zip">TykeTube.zip</a> from the latest release. Don't unzip it.</p></div>
+    <div class="step reveal"><h3>Upload it</h3><p>Open <code>http://&lt;Roku IP&gt;</code> on a computer, sign in as <code>rokudev</code>, upload the zip and click <b>Install with zip</b>.</p></div>
   </div>
 </div></section>
 

@@ -1,124 +1,90 @@
-# TykeTube
-
-TykeTube is an ad-free YouTube app for Roku by Tyke ([github.com/txkex](https://github.com/txkex)).
-It is a modified version of [Playlet](https://github.com/iBicha/playlet) by Brahim Hadriche,
-and almost all of the app is Playlet's work. Licensed under AGPL-3.0, like Playlet.
-
-What TykeTube changes: a new look with seven themes and animated backgrounds, a Music tab,
-likes, dislikes and comments in the player, calmer player controls, and a two-pane Settings screen.
-
-- Build: `powershell -ExecutionPolicy Bypass -File build-tyketube.ps1` → `dist/TykeTube.zip`
-- Install: see [INSTALL-TykeTube.md](INSTALL-TykeTube.md)
-- Credits and licence notes: [NOTICE-TykeTube.md](NOTICE-TykeTube.md)
-- Privacy: [PRIVACY.md](PRIVACY.md)
-
-Not affiliated with YouTube or Google.
-
----
-
-The original Playlet README follows.
-
 <!-- markdownlint-disable MD033 MD041 -->
 <p align="center">
-  <img src="docs/banner.png" style="display:block;text-align:center" alt="Playlet Logo" width="800"/>
-  <br/><br/>
-  <a href="https://github.com/iBicha/playlet/actions/workflows/release.yml?query=branch%3Amain">
-    <img alt="Build Status" src="https://img.shields.io/github/actions/workflow/status/iBicha/playlet/release.yml.svg?branch=main"/>
-  </a>
-  <a href="https://github.com/iBicha/playlet/releases">
-    <img alt="Current Release" src="https://img.shields.io/github/release/iBicha/playlet.svg"/>
-    <img alt="Total Downloads" src="https://img.shields.io/github/downloads/iBicha/playlet/latest/playlet-lib.squashfs.pkg.svg"/>
-  </a>
-  <a href="https://hosted.weblate.org/engage/playlet/">
-    <img src="https://hosted.weblate.org/widget/playlet/svg-badge.svg" alt="Translation status" />
-  </a>
-  <a href="/LICENSE">
-    <img alt="AGPL-3.0 license" src="https://img.shields.io/github/license/iBicha/playlet.svg"/>
-  </a>
-  <a href="https://channelstore.roku.com/details/4a41d0921265a5e31429a7679442153f:b5bcb5b630c28b01e93bf59856317b43/playlet">
-    <img alt="Roku Channel Store" src="https://img.shields.io/badge/Roku%20Store-Install-blueviolet?logo=roku&logoColor=blueviolet&labelColor=white"/>
-  </a>
-  <a href="https://github.com/iBicha/playlet/wiki">
-    <img alt="Channel Stats" src="https://img.shields.io/badge/%F0%9F%93%88-channel_stats-blue"/>
-  </a>
+  <img src="docs/img/banner.png" alt="TykeTube" width="800">
 </p>
 
-# Playlet
+<h3 align="center">YouTube on your Roku. Without the ads.</h3>
 
-Playlet is an unofficial YouTube client for Roku 📺
+<p align="center">
+  <a href="https://github.com/txkex/tyketube/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/txkex/tyketube?style=for-the-badge&color=b0000f&label=release"></a>
+  <a href="https://txkex.github.io/tyketube/"><img alt="Website" src="https://img.shields.io/badge/website-txkex.github.io-1f1f1f?style=for-the-badge"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-1f1f1f?style=for-the-badge"></a>
+</p>
 
-**[Playlet February 2026 Update](https://github.com/iBicha/playlet/discussions/827)**
+<p align="center">
+  <a href="https://github.com/txkex/tyketube/releases/latest/download/TykeTube.zip"><b>⬇ Download TykeTube.zip</b></a>
+  &nbsp;·&nbsp;
+  <a href="#install">Install</a>
+  &nbsp;·&nbsp;
+  <a href="https://txkex.github.io/tyketube/">Website</a>
+  &nbsp;·&nbsp;
+  <a href="#credits">Credits</a>
+</p>
 
-
-## Screenshots
-
-  <a href="./docs/screenshots/README.md">
-
-| [![Home](docs/screenshots/home.jpg)](docs/screenshots/README.md) | [![Search](docs/screenshots/search.jpg)](docs/screenshots/README.md) | [![Settings](docs/screenshots/settings.jpg)](docs/screenshots/README.md) |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-
-  </a>
-
-More under [Screenshots](./docs/screenshots/README.md)
-
-## Installation
-
-[Playlet on Roku channel store](https://channelstore.roku.com/details/4a41d0921265a5e31429a7679442153f:b5bcb5b630c28b01e93bf59856317b43/playlet) or search "Playlet" in the Roku channel store on your device.
-
-Can't install from the store? See [How to install Playlet as a sideloaded/dev app](https://github.com/iBicha/playlet/discussions/371)
+<p align="center">
+  <img src="docs/img/1-themes.jpg" alt="TykeTube home screen in four themes" width="800">
+</p>
 
 ## Features
 
-- 🔥 No Ads (Not now, not ever)
-- 🕵️ No Tracking
-- 🛡️ Privacy driven (supports [Invidious](https://invidious.io/) backend)
-- 🙋 User accounts (supports YouTube and Invidious accounts)
-- ⚔️ [SponsorBlock](https://sponsor.ajay.app/) integration (skips undesirable sections in videos)
-- 📱 Browse, search, and cast from phone using the YouTube app or the browser
-- 🔮 Picture-in-picture mode
-- ⚡ Fast! [Check out how we compare with the official YouTube app](https://youtu.be/qmSvA-QQW20)
-- 🔤 Translated using [Weblate](https://hosted.weblate.org/projects/playlet/playlet/)
+| | |
+|---|---|
+| 🚫 **No ads** | Videos just play. No pre-rolls, no banners. |
+| ⏭️ **SponsorBlock** | Skips sponsor reads, intros and "like and subscribe" segments. |
+| 🎵 **Music tab** | Recommended music, mixes and playlists in their own space. |
+| 🎨 **Seven themes** | Midnight, Ocean, Aurora, Sunset, Northern Lights, Dreamy and Retrowave, with animated backgrounds. |
+| 👍 **Likes & comments** | Likes, dislikes and comments right in the player. |
+| 📱 **Phone remote & casting** | Cast from the YouTube app on your phone, or use your phone as a remote. |
 
-### Cast from phone
+## Screenshots
 
-- Open "Remote" tab in Playlet
-  - Scan QR Code with Phone, and use the browser; OR
-  - Use the YouTube app to connect using the same Wi-Fi; OR
-  - Use the `Link with TV code` to connect
+<table>
+  <tr>
+    <td><img src="docs/img/2-music.jpg" alt="Music tab"><p align="center">Music tab</p></td>
+    <td><img src="docs/img/3-player.jpg" alt="Player"><p align="center">Player</p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/4-comments.jpg" alt="Comments"><p align="center">Comments</p></td>
+    <td><img src="docs/img/6-settings-new.jpg" alt="Settings"><p align="center">Settings</p></td>
+  </tr>
+</table>
 
-## Development
+## Install
 
-For everything related to Playlet app development, please see the [documentation](./docs/README.md)
+### Sideload (works now)
 
-## Analytics and telemetry
+Your Roku can run one sideloaded app at a time.
 
-Roku collects usage data, and you can find the data made available to Playlet in the [Wiki](https://github.com/iBicha/playlet/wiki).
-Playlet could run on variety of devices, with different capabilities and screen sizes, and different Invidious instances, in addition to the experimentation YouTube does based on account and/or ip.
-This is why it was necessary to collect telemetry/diagnostics data, in order to capture issues and fix them. However, you can disable this feature in the settings. You can read more about [Playlet telemetry](https://github.com/iBicha/playlet/discussions/979) 
+1. **Turn on Developer Mode.** With the Roku remote, press **Home ×3, Up ×2, Right, Left, Right, Left, Right**. Write down the IP address it shows, accept the agreement, and set a password. The Roku restarts.
+2. **Download** [`TykeTube.zip`](https://github.com/txkex/tyketube/releases/latest/download/TykeTube.zip) from the latest release. Don't unzip it.
+3. On a computer on the same network, open `http://<your Roku's IP>` and sign in with user `rokudev` and the password you set.
+4. Click **Upload**, choose `TykeTube.zip`, then click **Install with zip**.
 
-But it's not enough, it's important to report any issues you encounter using Playlet, so they can be addressed.
+TykeTube opens right away and stays on your home screen. To update, install the newer zip the same way.
 
-## Why Playlet
+### Roku Channel Store
 
-```none
-playlet - noun
-play•let /ˈplālət/
-: a short play
+TykeTube has been submitted to the Roku Channel Store. Once it's approved, add it with code **TYKETUBE** or at [my.roku.com/account/add/TYKETUBE](https://my.roku.com/account/add/TYKETUBE).
+
+## Build it yourself
+
+Needs Node.js and PowerShell.
+
+```powershell
+npm install
+powershell -ExecutionPolicy Bypass -File build-tyketube.ps1
 ```
 
-**Playlet** is about keeping the time you spend on YouTube short and useful. It values your time, so it does not show you ads, and allows you to skip sponsored sections and other irrelevant information that's designed to monetize you and/or waste your time.
+The app is written to `dist/TykeTube.zip`.
 
-There's a cliché about how a lot of open source software is **`"Made with ♡"`**. This project in particular is **not**.<br/>
-**Playlet** was created out of **spite**, because I believe I have watched enough back-to-back, unskippable YouTube ads for a lifetime.
+## Credits
 
-By removing all the bloat, the ads, the tracking, we could end up with an even faster app than the official one.
+TykeTube is a modified version of **[Playlet](https://github.com/iBicha/playlet)** by Brahim Hadriche. Almost all of the hard work is his, so please give Playlet a ⭐. Playlet's original README is in [PLAYLET-README.md](PLAYLET-README.md), and licence notes are in [NOTICE-TykeTube.md](NOTICE-TykeTube.md).
 
-In any case, I hope you find **Playlet** useful, and pleasant to use.
+Made by [Tyke](https://github.com/txkex).
 
-## Disclaimer
+## Privacy & licence
 
-**Playlet** does not serve or distribute any material from unauthorized sources.<br/>
-**Playlet** is simply a frontend to other systems (such as [Invidious](https://github.com/iv-org/invidious)), bringing the watching experience to the TV, as opposed to the existing frontends that are web and mobile focused.<br/>
-**Playlet** authors acknowledge that all trademarks and registered trademarks mentioned in this repository and related pages are the property of their respective owners. The use of these trademarks or trade names is for identification purposes only and does not imply any endorsement, affiliation, or sponsorship by the trademark owner.
-
-<!-- markdownlint-configure-file {"MD024": { "siblings_only": true } } -->
+- [Privacy policy](https://txkex.github.io/tyketube/privacy.html) · [Terms of use](https://txkex.github.io/tyketube/terms.html)
+- Licensed under [AGPL-3.0](LICENSE), like Playlet.
+- Not affiliated with, endorsed by or sponsored by YouTube or Google.
