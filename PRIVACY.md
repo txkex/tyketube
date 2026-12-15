@@ -1,6 +1,6 @@
 # TykeTube Privacy Policy
 
-TykeTube is a Roku app made by Tyke (https://tyke.lol). It is a modified version of
+TykeTube is a Roku app made by Tyke (https://github.com/txkex/tyketube). It is a modified version of
 [Playlet](https://github.com/iBicha/playlet) by Brahim Hadriche.
 
 ## What TykeTube collects
@@ -27,4 +27,4 @@ search terms) to these services. Each one can see your IP address.
 
 ## Contact
 
-https://tyke.lol
+https://github.com/txkex/tyketube

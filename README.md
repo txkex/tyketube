@@ -1,6 +1,6 @@
 # TykeTube
 
-TykeTube is an ad-free YouTube app for Roku by Tyke ([tyke.lol](https://tyke.lol)).
+TykeTube is an ad-free YouTube app for Roku by Tyke ([github.com/txkex](https://github.com/txkex)).
 It is a modified version of [Playlet](https://github.com/iBicha/playlet) by Brahim Hadriche,
 and almost all of the app is Playlet's work. Licensed under AGPL-3.0, like Playlet.
 
