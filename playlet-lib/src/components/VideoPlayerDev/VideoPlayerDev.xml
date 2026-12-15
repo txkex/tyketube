@@ -94,7 +94,7 @@
                      whole HUD continuously (~25fps) for as long as the chrome is up. The LayoutGroup is
                      bottom-anchored (vertAlignment="bottom") so a 1- or 2-line title never runs into the row. -->
                 <Poster id="tykeLogo" uri="pkg:/images/logo-dark.png" width="135" height="40" translation="[68, 30]" />
-                <LayoutGroup translation="[68, 540]" layoutDirection="vert" vertAlignment="bottom" itemSpacings="[6]">
+                <LayoutGroup id="tykeTitleGroup" translation="[68, 506]" layoutDirection="vert" vertAlignment="bottom" itemSpacings="[6]">
                     <Label id="titleLabel" width="1100" wrap="true" maxLines="2"
                         color="0xFEFEFEFF" horizAlign="left">
                         <Font role="font" uri="font:BoldSystemFontFile" size="30" />
@@ -105,16 +105,21 @@
                     </Label>
                 </LayoutGroup>
                 <Clock id="clock" />
+                <!-- TykeTube: a quiet "PAUSED" under the clock instead of the big centre icon. -->
+                <Label id="tykePausedLabel" text="PAUSED" visible="false" translation="[1034, 72]" width="178" height="22"
+                    horizAlign="right" color="#B4B4B4FF">
+                    <Font role="font" uri="font:BoldSystemFontFile" size="16" />
+                </Label>
             </Group>
 
-            <TrickPlayBar id="trickPlayBar" translation="[68, 632]" />
+            <TrickPlayBar id="trickPlayBar" translation="[68, 560]" />
 
             <!-- Round-icon control buttons above the trackbar; virtual focus, self-positions its clusters,
                  visible only while idle + chrome up. -->
             <ButtonRow id="buttonRow" />
 
             <!-- TykeTube: Down from the bar opens the More panel. -->
-            <Label id="tykeMoreHint" text="Press Down for more videos &amp; description" translation="[0, 688]" width="1280" height="26" horizAlign="center" color="#B4B4B4FF">
+            <Label id="tykeMoreHint" text="Press Down for more videos &amp; description" translation="[0, 676]" width="1280" height="24" horizAlign="center" color="#B4B4B4FF">
                 <Font role="font" uri="font:SystemFontFile" size="16" />
             </Label>
         </Group>
@@ -126,7 +131,7 @@
 
         <!-- ===================== LargePause (explicit-pause poster; OUTSIDE Chrome) ===================== -->
         <!-- Coordinator pulses `trigger` only on an explicit pause-from-playing, `cancel` on resume. Not chrome-gated. -->
-        <LargePause id="largePause" />
+        <LargePause id="largePause" visible="false" /> <!-- TykeTube: replaced by the PAUSED label -->
 
         <!-- ===================== TykeTube overlays (OUTSIDE Chrome; TykePlayer.bs) ===================== -->
         <Timer id="tykeToastTimer" duration="2.5" repeat="false" />

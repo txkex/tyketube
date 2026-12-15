@@ -1,4 +1,6 @@
+import "pkg:/components/Services/Innertube/InnertubeService.bs"
 import "pkg:/components/Services/Invidious/InvidiousService.bs"
+import "pkg:/source/utils/ObjectUtils.bs"
 import "pkg:/components/Services/Invidious/InvidiousToContentNode.bs"
 
 @job("ChannelContentJob")
@@ -15,6 +17,18 @@ function ExecuteJob() as void
 
     service = new Invidious.InvidiousService(invidiousNode)
     cancellation = JobGetCancellation()
+
+    ' TykeTube: a channel given by @handle (e.g. "My channel") is looked up first
+    if ValidString(contentNode.authorId).StartsWith("@")
+        resolved = InnertubeService.ResolveUrl("https://www.youtube.com/" + contentNode.authorId, { cancellation: cancellation })
+        browseId = ObjectUtils.Dig(resolved, ["endpoint", "browseEndpoint", "browseId"])
+        if not IsString(browseId) or browseId = ""
+            contentNode.loadState = FeedLoadState.Error
+            JobError("Couldn't find the channel " + contentNode.authorId)
+            return
+        end if
+        contentNode.authorId = browseId
+    end if
     response = service.GetChannel(contentNode.authorId, cancellation)
 
     if JobIsCancelled()

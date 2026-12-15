@@ -12,17 +12,17 @@ function Init()
     m.selectedCategory = -1
     ' the visible part of the options pane, in screen coordinates
     m.viewport = {
-        x: 390
-        y: 186
-        width: 830
-        height: 488
+        x: 380
+        y: 176
+        width: 860
+        height: 530
     }
 end function
 
 function OnNodeReady()
-    controlsX = 420
-    controlsY = 192
-    controlSpacing = 22
+    controlsX = 424
+    controlsY = 196
+    controlSpacing = 38 ' leaves 10px between cards
 
     model = m.preferences.prefsModel
     previousTab = invalid
@@ -33,7 +33,10 @@ function OnNodeReady()
         index = m.categories.Count()
         tabNode = m.tabsGroup.createChild("TykeSettingsTab")
         tabNode.displayText = Tr(item.displayText)
-        tabNode.translation = [0, index * 48]
+        if IsString(item.rokuIcon)
+            tabNode.icon = item.rokuIcon
+        end if
+        tabNode.translation = [0, index * 52]
 
         group = m.container.createChild("Group")
         group.visible = false
@@ -43,7 +46,11 @@ function OnNodeReady()
             nodes = controls.nodes
         end if
 
-        m.categories.Push({ tabNode: tabNode, group: group, controls: nodes, title: Tr(item.displayText) })
+        cards = []
+        if controls <> invalid
+            cards = controls.cards
+        end if
+        m.categories.Push({ tabNode: tabNode, group: group, controls: nodes, cards: cards, title: UCase(Tr(item.displayText)) })
 
         if previousTab <> invalid
             SetNavigation(previousTab, RemoteKeys.Down, tabNode)
@@ -114,15 +121,34 @@ function OnNavigated(node as object) as void
     for i = 0 to m.categories.Count() - 1
         category = m.categories[i]
         if category.tabNode.isSameNode(node)
+            for each card in category.cards
+                if card <> invalid
+                    card.opacity = 0.07
+                end if
+            end for
             SelectCategory(i)
             return
         end if
-        for each control in category.controls
-            if control.isSameNode(node)
+        found = false
+        for j = 0 to category.controls.Count() - 1
+            control = category.controls[j]
+            card = category.cards[j]
+            focused = control.isSameNode(node)
+            if card <> invalid
+                if focused
+                    card.opacity = 0.16
+                else
+                    card.opacity = 0.07
+                end if
+            end if
+            if focused
                 ScrollIntoView(category.group, control)
-                return
+                found = true
             end if
         end for
+        if found
+            return
+        end if
     end for
 end function
 
@@ -136,6 +162,9 @@ function CreateControls(item as object, container as object, startX as integer, 
     height = 0
 
     nodes = []
+    cards = []
+    ' TykeTube: every setting sits on a rounded card; the cards paint first, behind the controls
+    cardLayer = container.createChild("Group")
     for each child in item.children
         if child.visibility = "web" or child.visibility = "off"
             continue for
@@ -144,6 +173,17 @@ function CreateControls(item as object, container as object, startX as integer, 
         if control <> invalid
             nodes.push(control.node)
             controlRect = control.rect
+            card = invalid
+            if control.node.subtype() <> "ThemePickerControl" ' the theme grid draws its own card
+                card = cardLayer.createChild("Poster")
+                card.uri = "pkg:/images/tyke-card.$$RES$$.9.png"
+                card.blendColor = "#EBEBEBFF"
+                card.opacity = 0.07
+                card.translation = [startX - 22, startY - 14]
+                card.width = 788
+                card.height = controlRect.height + 28
+            end if
+            cards.push(card)
             startY += controlRect.height + controlSpacing
             if controlRect.width > width
                 width = controlRect.width
@@ -154,6 +194,7 @@ function CreateControls(item as object, container as object, startX as integer, 
 
     return {
         nodes: nodes
+        cards: cards
         rect: {
             x: x
             y: y

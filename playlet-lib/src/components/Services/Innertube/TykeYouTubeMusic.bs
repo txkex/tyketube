@@ -1,0 +1,155 @@
+import "pkg:/source/services/HttpClient.bs"
+import "pkg:/source/utils/ObjectUtils.bs"
+import "pkg:/source/utils/Types.bs"
+
+' TykeTube: the YouTube Music home page (music.youtube.com), as rows of videos and playlists.
+' Signed in, YouTube Music personalises it (Quick picks, Listen again, Mixed for you...).
+namespace TykeYouTubeMusic
+    const CLIENT_VERSION = "1.20241211.01.00"
+
+    function GetHome(accessToken as dynamic, cancellation = invalid as object) as object
+        result = FetchHome(accessToken, cancellation)
+        if result.error <> invalid and accessToken <> invalid
+            ' YouTube Music may refuse the TV sign-in: fall back to its general home page
+            result = FetchHome(invalid, cancellation)
+        end if
+        return result
+    end function
+
+    function FetchHome(accessToken as dynamic, cancellation as object) as object
+        payload = {
+            "context": {
+                "client": {
+                    "clientName": "WEB_REMIX"
+                    "clientVersion": CLIENT_VERSION
+                    "hl": "en"
+                }
+            }
+            "browseId": "FEmusic_home"
+        }
+        request = HttpClient.Post("https://music.youtube.com/youtubei/v1/browse?prettyPrint=false").JsonBody(payload)
+        request.Headers({
+            "accept": "*/*"
+            "origin": "https://music.youtube.com"
+            "x-youtube-client-name": "67"
+            "x-youtube-client-version": CLIENT_VERSION
+        })
+        if IsString(accessToken) and accessToken <> ""
+            request.Header("Authorization", "Bearer " + accessToken)
+        end if
+        request.Cancellation(cancellation)
+        response = request.Await()
+        if not response.IsSuccess()
+            return { error: response.ErrorMessage() }
+        end if
+        sections = ObjectUtils.Dig(response.Json(), ["contents", "singleColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content", "sectionListRenderer", "contents"])
+        if not IsArray(sections)
+            return { error: "Couldn't read YouTube Music" }
+        end if
+        feeds = []
+        for each section in sections
+            shelf = section["musicCarouselShelfRenderer"]
+            if IsAssociativeArray(shelf)
+                title = Text(ObjectUtils.Dig(shelf, ["header", "musicCarouselShelfBasicHeaderRenderer", "title"]))
+                items = []
+                if IsArray(shelf.contents)
+                    for each entry in shelf.contents
+                        item = ParseItem(entry)
+                        if item <> invalid
+                            items.Push(item)
+                        end if
+                    end for
+                end if
+                if items.Count() > 0
+                    feeds.Push({ title: title, items: items })
+                end if
+            end if
+        end for
+        return { feeds: feeds }
+    end function
+
+    function ParseItem(entry as object) as object
+        twoRow = entry["musicTwoRowItemRenderer"]
+        if IsAssociativeArray(twoRow)
+            title = Text(twoRow.title)
+            subtitle = Text(twoRow.subtitle)
+            thumbnail = LastThumbnail(ObjectUtils.Dig(twoRow, ["thumbnailRenderer", "musicThumbnailRenderer", "thumbnail", "thumbnails"]))
+            watch = ObjectUtils.Dig(twoRow, ["navigationEndpoint", "watchEndpoint"])
+            if IsAssociativeArray(watch) and IsString(watch.videoId)
+                return Video(watch.videoId, title, subtitle)
+            end if
+            browseId = ValidString(ObjectUtils.Dig(twoRow, ["navigationEndpoint", "browseEndpoint", "browseId"]))
+            if browseId.StartsWith("VL")
+                return Playlist(browseId.Mid(2), title, subtitle, thumbnail)
+            end if
+            ' albums and others: use what their play button plays
+            play = ObjectUtils.Dig(twoRow, ["thumbnailOverlay", "musicItemThumbnailOverlayRenderer", "content", "musicPlayButtonRenderer", "playNavigationEndpoint"])
+            playlistId = ValidString(ObjectUtils.Dig(play, ["watchPlaylistEndpoint", "playlistId"]))
+            if playlistId = ""
+                playlistId = ValidString(ObjectUtils.Dig(play, ["watchEndpoint", "playlistId"]))
+            end if
+            if playlistId <> ""
+                return Playlist(playlistId, title, subtitle, thumbnail)
+            end if
+            return invalid
+        end if
+        listItem = entry["musicResponsiveListItemRenderer"]
+        if IsAssociativeArray(listItem)
+            videoId = ValidString(ObjectUtils.Dig(listItem, ["playlistItemData", "videoId"]))
+            if videoId = ""
+                videoId = ValidString(ObjectUtils.Dig(listItem, ["overlay", "musicItemThumbnailOverlayRenderer", "content", "musicPlayButtonRenderer", "playNavigationEndpoint", "watchEndpoint", "videoId"]))
+            end if
+            if videoId = ""
+                return invalid
+            end if
+            title = Text(ObjectUtils.Dig(listItem, ["flexColumns", 0, "musicResponsiveListItemFlexColumnRenderer", "text"]))
+            artist = Text(ObjectUtils.Dig(listItem, ["flexColumns", 1, "musicResponsiveListItemFlexColumnRenderer", "text"]))
+            return Video(videoId, title, artist)
+        end if
+        return invalid
+    end function
+
+    function Video(videoId as string, title as string, author as string) as object
+        return {
+            "type": "video"
+            "videoId": videoId
+            "title": title
+            "author": author
+            "videoThumbnails": [
+                { "quality": "medium", "url": "https://i.ytimg.com/vi/" + videoId + "/mqdefault.jpg", "width": 320, "height": 180 }
+                { "quality": "high", "url": "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg", "width": 480, "height": 360 }
+            ]
+        }
+    end function
+
+    function Playlist(playlistId as string, title as string, author as string, thumbnail as string) as object
+        return {
+            "type": "playlist"
+            "playlistId": playlistId
+            "title": title
+            "author": author
+            "playlistThumbnail": thumbnail
+        }
+    end function
+
+    function Text(node as dynamic) as string
+        runs = ObjectUtils.Dig(node, ["runs"])
+        if not IsArray(runs)
+            return ""
+        end if
+        parts = []
+        for each textRun in runs
+            if IsString(textRun.text)
+                parts.Push(textRun.text)
+            end if
+        end for
+        return parts.Join("")
+    end function
+
+    function LastThumbnail(thumbnails as dynamic) as string
+        if IsArray(thumbnails) and thumbnails.Count() > 0
+            return ValidString(thumbnails[thumbnails.Count() - 1].url)
+        end if
+        return ""
+    end function
+end namespace

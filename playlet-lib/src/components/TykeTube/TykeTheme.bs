@@ -3,7 +3,7 @@
 namespace TykeTheme
 
     function Names() as object
-        return ["midnight", "ocean", "aurora", "sunset", "northern", "dreamy", "retro"]
+        return ["midnight", "ocean", "aurora", "sunset", "northern", "dreamy", "retro", "forest", "ember", "royal", "arctic", "sakura", "graphite", "abyss", "cosmos", "lava", "code", "neon"]
     end function
 
     function Get(name as dynamic) as object
@@ -16,12 +16,35 @@ namespace TykeTheme
             "northern": { background: "#16181EFF", glow1: "#16505AFF", glow2: "#4A2A8AFF", glow3: "#163A4AFF", accent: "#5AD8C8FF", fx: "aurora" }
             "dreamy": { background: "#1C1622FF", glow1: "#7A2A6AFF", glow2: "#3A2A7AFF", glow3: "#6A3A5AFF", accent: "#EB8AC8FF", fx: "bokeh" }
             "retro": { background: "#1A1628FF", glow1: "#9D1A8AFF", glow2: "#2A1A7AFF", glow3: "#5A1A6AFF", accent: "#EB3DB0FF", fx: "horizon" }
+            ' scene themes: a silhouette scene with moving particles (built by TykeBackgroundFx)
+            "forest": { background: "#161E18FF", glow1: "#1F6A2AFF", glow2: "#4A5A16FF", glow3: "#165A3AFF", accent: "#7AD63DFF", fx: "forest" }
+            "ember": { background: "#1E1616FF", glow1: "#B03A16FF", glow2: "#8A1616FF", glow3: "#5A2A16FF", accent: "#EB6A2AFF", fx: "ember" }
+            "royal": { background: "#18162AFF", glow1: "#4A2A9AFF", glow2: "#8A6A16FF", glow3: "#2A1A6AFF", accent: "#EBC23DFF", fx: "royal" }
+            "arctic": { background: "#16223AFF", glow1: "#2A6A8AFF", glow2: "#3A8A7AFF", glow3: "#1A4A6AFF", accent: "#5AE0B4FF", fx: "arctic" }
+            "sakura": { background: "#22181EFF", glow1: "#B04A7AFF", glow2: "#6A2A5AFF", glow3: "#8A3A5AFF", accent: "#EBA8C8FF", fx: "sakura" }
+            "graphite": { background: "#181818FF", glow1: "#3A3A3AFF", glow2: "#2A2A2AFF", glow3: "#4A4A4AFF", accent: "#D6D6D6FF", fx: "graphite" }
+            ' painted scenes: a full-colour sky picture covers the glows
+            "abyss": { background: "#16223AFF", glow1: "#165A78FF", glow2: "#16354FFF", glow3: "#1A4A6AFF", accent: "#3FD0E0FF", fx: "abyss" }
+            "cosmos": { background: "#161620FF", glow1: "#5A1E8CFF", glow2: "#1E3C9CFF", glow3: "#3A1660FF", accent: "#B48CEBFF", fx: "cosmos" }
+            "lava": { background: "#2A163AFF", glow1: "#9D2A4AFF", glow2: "#B23A1EFF", glow3: "#5A1640FF", accent: "#EB7A2AFF", fx: "lava" }
+            "code": { background: "#161E1AFF", glow1: "#164A2AFF", glow2: "#16301EFF", glow3: "#163A24FF", accent: "#3DEB7AFF", fx: "code" }
+            "neon": { background: "#1A1630FF", glow1: "#7A1A6AFF", glow2: "#2A1650FF", glow3: "#5A1660FF", accent: "#EB4AC8FF", fx: "neon" }
         }
         theme = themes[LCase(ValidStringOrEmpty(name))]
         if theme = invalid
             theme = themes["midnight"]
         end if
         return theme
+    end function
+
+    ' Display names, in Names() order.
+    function Labels() as object
+        return ["Midnight", "Ocean", "Aurora", "Sunset", "Northern Lights", "Dreamy", "Retrowave", "Forest", "Ember", "Royal", "Arctic", "Sakura", "Graphite", "Abyss", "Cosmos", "Lava Lamp", "Code Rain", "Neon City"]
+    end function
+
+    ' How many of Names() are the classic (glow) themes; the rest are scenes.
+    function ClassicCount() as integer
+        return 7
     end function
 
     function ValidStringOrEmpty(value as dynamic) as string

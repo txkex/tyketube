@@ -1,4 +1,4 @@
-<component name="InvidiousInstanceControl" extends="LayoutGroup" includes="AutoBind,Focus">
+<component name="InvidiousInstanceControl" extends="Group" includes="AutoBind,Focus">
     <interface>
         <field id="displayText" type="string" alias="DisplayTextLabel.text" />
         <field id="description" type="string" alias="DescriptionLabel.text" />
@@ -7,17 +7,15 @@
         <function name="BindPreference" />
     </interface>
     <children>
-        <Label id="DisplayTextLabel" width="450" />
-        <Label id="DescriptionLabel"
-            width="450"
-            color="0xb4b4b4ff"
-            wrap="true">
-            <Font role="font" uri="font:SystemFontFile" size="18" />
+        <Label id="DisplayTextLabel" width="450" height="26" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="19" />
         </Label>
-        <Button id="Button"
-            iconUri=""
-            focusedIconUri=""
-            showFocusFootprint="true"
-            minWidth="420" />
+        <Label id="DescriptionLabel" translation="[0, 28]" width="450" color="#A8A8A8FF" wrap="true" maxLines="2">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
+        </Label>
+        <Button id="Button" translation="[470, 0]" height="44" minWidth="110" maxWidth="272"
+            iconUri="" focusedIconUri="" showFocusFootprint="true"
+            focusBitmapUri="pkg:/images/tyke-chip.$$RES$$.9.png" focusFootprintBitmapUri="pkg:/images/tyke-chip-dim.$$RES$$.9.png"
+            textColor="#EBEBEBFF" focusedTextColor="#161616FF" textFont="font:SmallBoldSystemFont" focusedTextFont="font:SmallBoldSystemFont" />
     </children>
 </component>

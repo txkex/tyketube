@@ -1,18 +1,27 @@
 <component name="ThemePickerControl" extends="Group">
-    <!-- TykeTube: theme swatches. Moving Left/Right applies the theme immediately (live preview). -->
+    <!-- TykeTube: theme grid, Classic (glows) and Scenes. Moving applies the theme immediately (live preview). -->
     <interface>
-        <field id="displayText" type="string" alias="title.text" />
-        <field id="description" type="string" alias="desc.text" />
+        <field id="displayText" type="string" />
+        <field id="description" type="string" />
         <function name="BindPreference" />
     </interface>
     <children>
-        <Poster id="rowBg" uri="pkg:/images/white.$$RES$$.9.png" translation="[-14, -10]" width="780" height="70" blendColor="#EBEBEBFF" opacity="0" />
-        <Label id="title" width="740" height="28" color="#EBEBEBFF">
-            <Font role="font" uri="font:MediumSystemFontFile" size="20" />
+        <Poster id="card" uri="pkg:/images/tyke-card.$$RES$$.9.png" width="770" height="452" blendColor="#EBEBEBFF" opacity="0.07" />
+        <Label id="current" translation="[22, 14]" width="500" height="28" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="21" />
         </Label>
-        <Label id="desc" translation="[0, 28]" width="740" height="24" color="#B4B4B4FF">
-            <Font role="font" uri="font:SystemFontFile" size="16" />
+        <Label id="kind" translation="[22, 42]" width="500" height="22" color="#A8A8A8FF">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
         </Label>
-        <Group id="swatches" translation="[0, 74]" />
+        <Label text="Applies as you move" translation="[468, 16]" width="280" height="22" horizAlign="right" color="#A8A8A8FF">
+            <Font role="font" uri="font:SystemFontFile" size="14" />
+        </Label>
+        <Label text="CLASSIC" translation="[22, 78]" width="300" height="18" color="#9A9A9AFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="12" />
+        </Label>
+        <Label text="SCENES" translation="[22, 220]" width="300" height="18" color="#9A9A9AFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="12" />
+        </Label>
+        <Group id="swatches" translation="[22, 102]" />
     </children>
 </component>

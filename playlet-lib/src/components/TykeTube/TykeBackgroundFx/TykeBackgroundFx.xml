@@ -11,6 +11,8 @@
         <Poster id="aurora1" uri="pkg:/images/tyke-aurora.png" width="2560" height="320" translation="[0, -20]" opacity="0.4" />
         <Poster id="aurora2" uri="pkg:/images/tyke-aurora.png" width="2560" height="320" translation="[-640, 20]" opacity="0.3" />
         <Group id="bokeh" />
+        <!-- scene themes: built in code for the current theme only, removed when the theme changes -->
+        <Group id="scene" />
         <!-- horizon: glow + floor; floor lines are built in code -->
         <Group id="horizon" translation="[0, 470]" opacity="0.45">
             <Poster id="horizonGlow" uri="pkg:/images/tyke-glow.png" width="1600" height="220" translation="[-160, -110]" opacity="0.8" />

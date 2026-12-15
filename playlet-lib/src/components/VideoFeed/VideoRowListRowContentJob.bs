@@ -108,6 +108,19 @@ function ExecuteJob() as void
                 end if
             end if
 
+            ' TykeTube: Music rows take their title from YouTube, and a row with nothing in it is removed
+            if IsString(response.result.rowTitle) and response.result.rowTitle <> ""
+                feedContentNode.title = response.result.rowTitle
+            end if
+            if itemNodes.Count() = 0 and not hadContinuation and feedSource.id.StartsWith("music_")
+                parent = feedContentNode.getParent()
+                if parent <> invalid
+                    parent.removeChild(feedContentNode)
+                end if
+                JobSuccess()
+                return
+            end if
+
             RemovePlaceHolderItems(feedContentNode)
 
             addedItemCount = 0

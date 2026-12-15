@@ -69,8 +69,11 @@ function SetFx(name as string) as void
     end for
     m.currentFx = name
     m.anims = []
+    builtAnims = BuildScene(name) ' builds a scene theme's scene, or clears the last one
     if m.fx.DoesExist(name)
         m.anims = m.fx[name].anims
+    else
+        m.anims = builtAnims
     end if
     m.running = false
     if m.preferences <> invalid and m.videoContainer <> invalid ' not yet bound during Init
@@ -97,6 +100,295 @@ function UpdateMotion() as void
             anim.control = "pause"
         end if
     end for
+end function
+
+' Scene themes: tinted silhouette layers plus small moving particles. Only the current scene exists;
+' switching theme removes the old one so its images are freed. Returns the scene's animations.
+function BuildScene(name as string) as object
+    scene = m.top.findNode("scene")
+    scene.removeChildrenIndex(scene.getChildCount(), 0)
+    ' painted scenes cover the whole screen: hide the glow backdrop under them so the TV draws less
+    painted = { arctic: true, abyss: true, cosmos: true, lava: true, code: true, neon: true }
+    parent = m.top.getParent() ' not set yet while the scene is being built
+    if parent <> invalid
+        backdrop = parent.findNode("TykeBackground")
+        if backdrop <> invalid
+            backdrop.visible = not painted.DoesExist(name)
+        end if
+    end if
+    m.sceneAnims = []
+    m.sceneCount = 0
+    if name = "forest"
+        SceneLayer(scene, "tyke-trees-far.png", "#1F3A24FF", 1, [0, 460], 1280, 260)
+        for i = 0 to 17
+            Wander(scene, "tyke-spark.png", "#C8EB6AFF", 10 + Rnd(14), 60 + Rnd(1160), 280 + Rnd(360))
+        end for
+        SceneLayer(scene, "tyke-trees-near.png", "#16201AFF", 1, [-200, 500], 1280, 220)
+        SceneLayer(scene, "tyke-trees-near.png", "#16201AFF", 1, [1080, 500], 1280, 220)
+    else if name = "ember"
+        SceneLayer(scene, "tyke-mountains.png", "#2A1616FF", 1, [0, 430], 1280, 300)
+        for i = 0 to 17
+            size = 6 + Rnd(10)
+            Drift(scene, "tyke-spark.png", "#EB8A2AFF", size, size, Rnd(1280), 740, 180, -40 + Rnd(80), 8 + Rnd(8), 0.9, false)
+        end for
+    else if name = "royal"
+        for i = 0 to 39
+            Twinkle(scene, Rnd(1280), Rnd(500), 3 + Rnd(6), i mod 3 = 0)
+        end for
+        SceneLayer(scene, "tyke-moon.png", "#EBD68AFF", 1, [920, 60], 260, 260)
+        SceneLayer(scene, "tyke-skyline.png", "#1E1A30FF", 1, [0, 470], 1280, 300)
+    else if name = "arctic"
+        Sky(scene, "tyke-arctic-sky.jpg")
+        aurora = SceneLayer(scene, "tyke-arctic-aurora.png", "", 0.9, [0, 0], 1280, 214)
+        Breathe(scene, aurora, 7, 0.55, 1.0)
+        SceneLayer(scene, "tyke-arctic-far.png", "", 1, [0, 306], 1280, 414)
+        SceneLayer(scene, "tyke-arctic-mid.png", "", 1, [0, 438], 1280, 282)
+        SceneLayer(scene, "tyke-arctic-ground.png", "", 1, [0, 596], 1280, 124)
+        for i = 0 to 29
+            size = 4 + Rnd(9)
+            Drift(scene, "tyke-flake.png", "", size, size, Rnd(1280), -20, 730, -60 + Rnd(120), 9 + Rnd(10), 0.9, false)
+        end for
+    else if name = "sakura"
+        SceneLayer(scene, "tyke-branch.png", "#2A161EFF", 1, [640, 0], 640, 440)
+        SceneLayer(scene, "tyke-blossoms.png", "#EBA8C8FF", 1, [640, 0], 640, 440)
+        for i = 0 to 15
+            Drift(scene, "tyke-petal.png", "#EBB8D0FF", 20 + Rnd(10), 14 + Rnd(6), 300 + Rnd(980), -20, 730, -260 - Rnd(200), 12 + Rnd(9), 0.85, true)
+        end for
+    else if name = "graphite"
+        for i = 0 to 27
+            Drift(scene, "tyke-rain.png", "#B4B4B4FF", 3, 40 + Rnd(30), Rnd(1280), -70, 720, -30, 1 + Rnd(10) / 10.0, 0.35, false)
+        end for
+        SceneLayer(scene, "tyke-skyline.png", "#202020FF", 1, [0, 420], 1280, 300)
+        SceneLayer(scene, "tyke-windows.png", "#EBD68AFF", 0.8, [0, 420], 1280, 300)
+    else if name = "abyss"
+        Sky(scene, "tyke-abyss-sky.jpg")
+        rays = SceneLayer(scene, "tyke-abyss-rays.png", "", 0.8, [0, 0], 1280, 655)
+        Breathe(scene, rays, 9, 0.4, 0.9)
+        for i = 0 to 2
+            Drift(scene, "tyke-jelly.png", "", 60 + Rnd(30), 100 + Rnd(50), 150 + Rnd(980), 760, -220, -40 + Rnd(80), 40 + Rnd(25), 0.9, false)
+        end for
+        SceneLayer(scene, "tyke-abyss-bed.png", "", 1, [0, 347], 1280, 373)
+        for i = 0 to 17
+            size = 6 + Rnd(12)
+            Drift(scene, "tyke-bubble.png", "#BFEFFFFF", size, size, Rnd(1280), 730, -30, -20 + Rnd(40), 7 + Rnd(9), 0.8, false)
+        end for
+    else if name = "cosmos"
+        Sky(scene, "tyke-cosmos-sky.jpg")
+        galaxy = SceneLayer(scene, "tyke-galaxy.png", "", 1, [760, 40], 420, 420)
+        galaxy.id = NextSceneId()
+        galaxy.scaleRotateCenter = [210, 210]
+        anim = scene.createChild("Animation")
+        anim.duration = 180
+        anim.repeat = true
+        anim.easeFunction = "linear"
+        turn = anim.createChild("FloatFieldInterpolator")
+        turn.fieldToInterp = galaxy.id + ".rotation"
+        turn.key = [0.0, 1.0]
+        turn.keyValue = [0.0, 6.283]
+        m.sceneAnims.Push(anim)
+        for i = 0 to 19
+            Twinkle(scene, Rnd(1280), Rnd(720), 3 + Rnd(5), true)
+        end for
+        ShootingStar(scene)
+    else if name = "lava"
+        Sky(scene, "tyke-lava-sky.jpg")
+        colors = ["#FF7A2AFF", "#FF3D7AFF", "#FF9A3AFF", "#E0306AFF"]
+        for i = 0 to 7
+            Bob(scene, colors[i mod 4], 100 + Rnd(170), 60 + Rnd(1100), 28 + Rnd(24))
+        end for
+    else if name = "code"
+        Sky(scene, "tyke-code-sky.jpg")
+        for i = 0 to 21
+            Drift(scene, "tyke-code.png", "", 22, 520, Rnd(53) * 24, -540, 730, 0, 4 + Rnd(6), 1.0, false)
+        end for
+    else if name = "neon"
+        Sky(scene, "tyke-neon-sky.jpg")
+        SceneLayer(scene, "tyke-neon-far.png", "", 1, [0, 244], 1280, 476)
+        for i = 0 to 9
+            color = "#40E8FFFF"
+            if i mod 2 = 1
+                color = "#FF4AC8FF"
+            end if
+            Cruise(scene, color, 260 + Rnd(240), i mod 3 = 0, 3 + Rnd(5))
+        end for
+        SceneLayer(scene, "tyke-neon-near.png", "", 1, [0, 330], 1280, 390)
+    end if
+    return m.sceneAnims
+end function
+
+function SceneLayer(parent as object, image as string, color as string, opacity as float, position as object, width as integer, height as integer) as object
+    poster = parent.createChild("Poster")
+    poster.uri = "pkg:/images/" + image
+    if color <> "" ' "" = full-colour art, untinted
+        poster.blendColor = color
+    end if
+    poster.opacity = opacity
+    poster.translation = position
+    poster.width = width
+    poster.height = height
+    return poster
+end function
+
+function Sky(parent as object, image as string) as void
+    SceneLayer(parent, image, "", 1, [0, 0], 1280, 720)
+end function
+
+' Slowly fade a layer between two opacities.
+function Breathe(parent as object, poster as object, duration as float, low as float, high as float) as void
+    poster.id = NextSceneId()
+    anim = parent.createChild("Animation")
+    anim.duration = duration
+    anim.repeat = true
+    anim.easeFunction = "inOutQuad"
+    fade = anim.createChild("FloatFieldInterpolator")
+    fade.fieldToInterp = poster.id + ".opacity"
+    fade.key = [0.0, 0.5, 1.0]
+    fade.keyValue = [high, low, high]
+    m.sceneAnims.Push(anim)
+end function
+
+' Lava lamp blob: rises, sinks and wobbles in size.
+function Bob(parent as object, color as string, size as integer, x as integer, duration as float) as void
+    poster = SceneLayer(parent, "tyke-blob.png", color, 0.85, [x, 300], size, size)
+    poster.id = NextSceneId()
+    poster.scaleRotateCenter = [size / 2, size / 2]
+    top = -size / 2
+    bottom = 720 - size / 2
+    f = Rnd(100) / 100.0
+    startY = top + (bottom - top) * f
+    anim = parent.createChild("Animation")
+    anim.duration = duration
+    anim.repeat = true
+    anim.easeFunction = "inOutQuad"
+    path = anim.createChild("Vector2DFieldInterpolator")
+    path.fieldToInterp = poster.id + ".translation"
+    path.key = [0.0, 0.5, 1.0]
+    if f > 0.5
+        path.keyValue = [[x, startY], [x + 30, top], [x, startY]]
+    else
+        path.keyValue = [[x, startY], [x - 30, bottom], [x, startY]]
+    end if
+    wobble = anim.createChild("Vector2DFieldInterpolator")
+    wobble.fieldToInterp = poster.id + ".scale"
+    wobble.key = [0.0, 0.25, 0.5, 0.75, 1.0]
+    wobble.keyValue = [[1.0, 1.0], [0.9, 1.15], [1.0, 1.0], [1.12, 0.9], [1.0, 1.0]]
+    m.sceneAnims.Push(anim)
+end function
+
+' Neon light trail crossing the sky (a flying car); some fly the other way.
+function Cruise(parent as object, color as string, y as integer, leftward as boolean, duration as float) as void
+    poster = SceneLayer(parent, "tyke-streak.png", color, 0.9, [-300, y], 160, 6)
+    poster.id = NextSceneId()
+    fromX = -300
+    toX = 1300
+    if leftward
+        poster.scaleRotateCenter = [80, 3]
+        poster.rotation = 3.1416
+        fromX = 1300
+        toX = -300
+    end if
+    f = Rnd(100) / 100.0
+    midX = fromX + (toX - fromX) * f
+    anim = parent.createChild("Animation")
+    anim.duration = duration
+    anim.repeat = true
+    anim.easeFunction = "linear"
+    path = anim.createChild("Vector2DFieldInterpolator")
+    path.fieldToInterp = poster.id + ".translation"
+    path.key = [0.0, 1.0 - f, 1.0 - f + 0.0005, 1.0]
+    path.keyValue = [[midX, y], [toX, y], [fromX, y], [midX, y]]
+    m.sceneAnims.Push(anim)
+end function
+
+' A shooting star now and then.
+function ShootingStar(parent as object) as void
+    poster = SceneLayer(parent, "tyke-streak.png", "", 0, [100, 80], 260, 8)
+    poster.id = NextSceneId()
+    poster.rotation = -0.35
+    anim = parent.createChild("Animation")
+    anim.duration = 11
+    anim.repeat = true
+    anim.easeFunction = "linear"
+    path = anim.createChild("Vector2DFieldInterpolator")
+    path.fieldToInterp = poster.id + ".translation"
+    path.key = [0.0, 0.8, 0.9, 1.0]
+    path.keyValue = [[80, 60], [80, 60], [620, 260], [620, 260]]
+    fade = anim.createChild("FloatFieldInterpolator")
+    fade.fieldToInterp = poster.id + ".opacity"
+    fade.key = [0.0, 0.8, 0.82, 0.88, 0.9, 1.0]
+    fade.keyValue = [0.0, 0.0, 1.0, 1.0, 0.0, 0.0]
+    m.sceneAnims.Push(anim)
+end function
+
+function NextSceneId() as string
+    m.sceneCount += 1
+    return "sceneItem" + m.sceneCount.ToStr()
+end function
+
+' A particle that falls (or rises) from `startY` to `endY` and loops, starting part-way through so the
+' particles don't all set off together.
+function Drift(parent as object, image as string, color as string, width as integer, height as integer, x as integer, startY as integer, endY as integer, dx as integer, duration as float, opacity as float, spin as boolean) as void
+    poster = SceneLayer(parent, image, color, opacity * (0.5 + Rnd(50) / 100.0), [x, startY], width, height)
+    poster.id = NextSceneId()
+    f = Rnd(90) / 100.0 + 0.05 ' where in its fall the particle starts
+    fromX = x + dx * f
+    fromY = startY + (endY - startY) * f
+    anim = parent.createChild("Animation")
+    anim.duration = duration
+    anim.repeat = true
+    anim.easeFunction = "linear"
+    path = anim.createChild("Vector2DFieldInterpolator")
+    path.fieldToInterp = poster.id + ".translation"
+    path.key = [0.0, 1.0 - f, 1.0 - f + 0.0005, 1.0]
+    path.keyValue = [[fromX, fromY], [x + dx, endY], [x, startY], [fromX, fromY]]
+    if spin
+        poster.scaleRotateCenter = [width / 2, height / 2]
+        turn = anim.createChild("FloatFieldInterpolator")
+        turn.fieldToInterp = poster.id + ".rotation"
+        turn.key = [0.0, 1.0]
+        turn.keyValue = [0.0, 6.283]
+    end if
+    m.sceneAnims.Push(anim)
+end function
+
+' A firefly: wanders a small loop and blinks.
+function Wander(parent as object, image as string, color as string, size as integer, x as integer, y as integer) as void
+    poster = SceneLayer(parent, image, color, 0, [x, y], size, size)
+    poster.id = NextSceneId()
+    anim = parent.createChild("Animation")
+    anim.duration = 9 + Rnd(8)
+    anim.repeat = true
+    anim.easeFunction = "linear"
+    dx = 20 + Rnd(40)
+    dy = 15 + Rnd(30)
+    path = anim.createChild("Vector2DFieldInterpolator")
+    path.fieldToInterp = poster.id + ".translation"
+    path.key = [0.0, 0.25, 0.5, 0.75, 1.0]
+    path.keyValue = [[x, y], [x + dx, y - dy], [x, y - dy * 2], [x - dx, y - dy], [x, y]]
+    peak = Rnd(60) / 100.0 + 0.1
+    blink = anim.createChild("FloatFieldInterpolator")
+    blink.fieldToInterp = poster.id + ".opacity"
+    blink.key = [0.0, peak, peak + 0.15, peak + 0.3, 1.0]
+    blink.keyValue = [0.1, 0.1, 0.95, 0.1, 0.1]
+    m.sceneAnims.Push(anim)
+end function
+
+' A star; some of them twinkle.
+function Twinkle(parent as object, x as integer, y as integer, size as integer, twinkles as boolean) as void
+    poster = SceneLayer(parent, "tyke-spark.png", "#EBEBEBFF", 0.5 + Rnd(50) / 100.0, [x, y], size, size)
+    if not twinkles
+        return
+    end if
+    poster.id = NextSceneId()
+    anim = parent.createChild("Animation")
+    anim.duration = 3 + Rnd(4)
+    anim.repeat = true
+    anim.easeFunction = "linear"
+    fade = anim.createChild("FloatFieldInterpolator")
+    fade.fieldToInterp = poster.id + ".opacity"
+    fade.key = [0.0, 0.5, 1.0]
+    fade.keyValue = [0.9, 0.2, 0.9]
+    m.sceneAnims.Push(anim)
 end function
 
 ' A few large, faint out-of-focus circles that drift in slow loops and fade in and out.

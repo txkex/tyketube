@@ -8,7 +8,7 @@ import "pkg:/source/utils/Types.bs"
 ' once per tile-set.
 
 function Init()
-    m.top.translation = [0, 430]
+    m.top.translation = [0, 358] ' TykeTube: 72px higher, with the bar
 
     m.tiles = [
         m.top.findNode("bifTileL2")

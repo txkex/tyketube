@@ -14,15 +14,15 @@
             <Poster uri="pkg:/images/logo-dark.png" width="108" height="32" translation="[90, 22]" />
             <ButtonEx
                 id="filtersButton"
-                translation="[1090,40]"
+                translation="[880,40]"
                 iconUri="pkg:/images/icons/filters.png"
                 anchor="[0,0.5]"
                 padding="[24,24]"
                 text="Filters" />
 
             <!-- TykeTube search bar: a rounded pill with a magnifier behind the keyboard's own text box -->
-            <Poster id="searchPill" uri="pkg:/images/tyke-pill.$$RES$$.9.png" translation="[96,64]" width="454" height="60" blendColor="#EBEBEBFF" opacity="0.13" />
-            <Poster uri="pkg:/images/icons/search.png" translation="[114,82]" width="24" height="24" opacity="0.75" />
+            <Poster id="searchPill" uri="pkg:/images/tyke-chip.$$RES$$.9.png" translation="[96,64]" width="454" height="60" blendColor="#EBEBEBFF" opacity="0.13" />
+            <Poster id="searchIcon" uri="pkg:/images/icons/search.png" translation="[114,82]" width="24" height="24" opacity="0.75" />
             <SearchKeyboard
                 id="keyboard"
                 translation="[150,70]" />

@@ -171,9 +171,10 @@ namespace PlayerCoordinatorLogic
     ' Move focus between the tiers: Down goes buttons -> bar; Up goes bar -> buttons. No wrap (the buttons are
     ' the top tier, the bar the bottom).
     function NextFocusTarget(current as integer, key as string) as integer
-        if key = RemoteKeys.Down and current = FocusTarget.Buttons
+        ' TykeTube: the buttons sit below the bar.
+        if key = RemoteKeys.Up and current = FocusTarget.Buttons
             return FocusTarget.Bar
-        else if key = RemoteKeys.Up and current = FocusTarget.Bar
+        else if key = RemoteKeys.Down and current = FocusTarget.Bar
             return FocusTarget.Buttons
         end if
         return current

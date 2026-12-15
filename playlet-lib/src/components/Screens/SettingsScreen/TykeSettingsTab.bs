@@ -6,6 +6,7 @@ function Init()
     m.bg = m.top.findNode("bg")
     m.bar = m.top.findNode("bar")
     m.label = m.top.findNode("label")
+    m.icon = m.top.findNode("icon")
     m.top.observeField("focusedChild", FuncName(Repaint))
     Repaint()
 end function
@@ -14,9 +15,9 @@ end function
 function Repaint() as void
     focused = m.top.hasFocus()
     if focused
-        m.bg.opacity = 0.16
+        m.bg.opacity = 0.18
     else if m.top.selected
-        m.bg.opacity = 0.08
+        m.bg.opacity = 0.1
     else
         m.bg.opacity = 0
     end if
@@ -24,7 +25,9 @@ function Repaint() as void
     m.bar.color = TykeTheme.Accent()
     if focused or m.top.selected
         m.label.opacity = 1
+        m.icon.opacity = 1
     else
         m.label.opacity = 0.7
+        m.icon.opacity = 0.6
     end if
 end function

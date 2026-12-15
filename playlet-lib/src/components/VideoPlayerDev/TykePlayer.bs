@@ -21,6 +21,8 @@ function TykeInit() as void
     m.tykeSettingsSheet = m.top.findNode("tykeSettings")
     m.tykeUpNextCard = m.top.findNode("tykeUpNext")
     m.tykeMorePanel = m.top.findNode("tykeMore")
+    m.tykePausedLabel = m.top.findNode("tykePausedLabel")
+    m.tykeTitleGroup = m.top.findNode("tykeTitleGroup")
     m.tykeMoreTabs = []
     m.tykeMoreTabIndex = 0
     m.tykeToast = m.top.findNode("tykeToast")
@@ -502,7 +504,7 @@ end function
 ' Close the panel and show the controls with the seek bar focused, where Down opened it.
 function TykeBackToControls() as void
     TykeClosePanel()
-    SetFocusTarget(PlayerCoordinatorLogic.FocusTarget.Bar)
+    SetFocusTarget(PlayerCoordinatorLogic.FocusTarget.Buttons)
     ShowChrome()
 end function
 
@@ -529,8 +531,8 @@ function TykeMoreKey(key as string) as void
 
     items = panel.items
     if key = RemoteKeys.Up
-        ' Up from the videos goes straight back to the player controls (never lands on a card)
-        TykeBackToControls()
+        ' Up from the cards goes to the tabs; Up again goes back to the player controls
+        panel.focusRow = 0
     else if key = RemoteKeys.Left and panel.itemIndex = 0
         panel.focusRow = 0 ' the tab row sits to the "left" of the first card
     else if key = RemoteKeys.Left and panel.itemIndex > 0

@@ -21,6 +21,8 @@ function Init()
     m.scrollAnimationInterpolator = m.top.FindNode("scrollAnimationInterpolator")
     m.suggestions = m.top.FindNode("suggestions")
     m.filtersButton = m.top.FindNode("filtersButton")
+    m.searchPill = m.top.FindNode("searchPill")
+    m.searchIcon = m.top.FindNode("searchIcon")
 
     m.rowList.screen = m.top
 
@@ -30,7 +32,8 @@ function Init()
     textEditBox.hintText = "Search YouTube"
     textEditBox.textColor = "#EBEBEBFF"
     textEditBox.hintTextColor = "#8C8C8CFF"
-    textEditBox.backgroundUri = "pkg:/images/tyke-clear.png" ' the pill behind it is the visible bar
+    ' the keyboard's own box is the search bar (it also draws the white voice hint), so they always line up
+    textEditBox.backgroundUri = "pkg:/images/tyke-chip-dim.$$RES$$.9.png"
     ' TykeTube colours: the keyboard's supported way to restyle is a palette
     palette = CreateObject("roSGNode", "RSGPalette")
     palette.colors = {
@@ -89,6 +92,11 @@ function OnNodeReady()
 
     SetNavigation(m.suggestions, RemoteKeys.Up, m.filtersButton)
     SetNavigation(m.keyboard, RemoteKeys.Up, m.filtersButton)
+
+    ' TykeTube: fit the bar to the keyboard's real text box (it moves when the keyboard gets focus)
+    m.keyboard.ObserveField("focusedChild", FuncName(TykeLayoutSearchBar))
+    m.keyboard.textEditBox.ObserveField("width", FuncName(TykeLayoutSearchBar))
+    TykeLayoutSearchBar()
 
     ' TykeTube: start on the keyboard with an empty bar (not on the last search in the history list)
     m.currentNavigtionNode = m.keyboard
@@ -346,4 +354,21 @@ function OnKeyEvent(key as string, press as boolean) as boolean
         return true
     end if
     return false
+end function
+
+' TykeTube: the rounded search bar wraps the keyboard's text box exactly, with the magnifier inside its
+' left end, and Filters sits just right of the bar on the same line.
+function TykeLayoutSearchBar() as void
+    editBox = m.keyboard.textEditBox
+    rect = editBox.boundingRect() ' in the keyboard's coordinates
+    if rect.width <= 0 or rect.height <= 0
+        return
+    end if
+    origin = m.keyboard.translation
+    x = origin[0] + rect.x
+    y = origin[1] + rect.y
+    m.searchPill.visible = false
+    m.searchIcon.visible = false
+    ' Filters: anchored by its left edge and vertical centre
+    m.filtersButton.translation = [x + rect.width + 24, y + rect.height / 2]
 end function

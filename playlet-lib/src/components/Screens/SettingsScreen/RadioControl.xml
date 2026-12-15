@@ -7,14 +7,14 @@
         <function name="BindPreference" />
     </interface>
     <children>
-        <Label id="DisplayTextLabel" width="450" />
-        <Label id="DescriptionLabel"
-            width="450"
-            color="0xb4b4b4ff"
-            wrap="true">
-            <Font role="font" uri="font:SystemFontFile" size="18" />
+        <Label id="DisplayTextLabel" width="600" height="26" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="19" />
         </Label>
-        <RadioButtonList id="RadioButtonList" vertFocusAnimationStyle="floatingFocus">
+        <Label id="DescriptionLabel" width="600" color="#A8A8A8FF" wrap="true" maxLines="2">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
+        </Label>
+        <RadioButtonList id="RadioButtonList" vertFocusAnimationStyle="floatingFocus" itemSize="[400, 44]"
+            focusBitmapUri="pkg:/images/tyke-chip-dim.$$RES$$.9.png" focusedColor="#FFFFFFFF" color="#C8C8C8FF">
             <ContentNode id="RadioButtonListContent" role="content" />
         </RadioButtonList>
     </children>

@@ -5,16 +5,16 @@
     </interface>
     <children>
         <!-- TykeTube two-pane layout: categories on the left, the chosen category's options on the right. -->
-        <Poster uri="pkg:/images/logo-dark.png" width="108" height="32" translation="[90, 22]" />
-        <Label text="Settings" translation="[90, 62]" width="400" height="44" vertAlign="center" color="#EBEBEBFF">
-            <Font role="font" uri="font:BoldSystemFontFile" size="30" />
+        <Poster uri="pkg:/images/logo-dark.png" width="101" height="30" translation="[130, 34]" />
+        <Label text="Settings" translation="[130, 74]" width="400" height="48" vertAlign="center" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="34" />
         </Label>
-        <Group id="tabs" translation="[90, 120]" />
-        <Poster id="pane" uri="pkg:/images/white.$$RES$$.9.png" translation="[390, 120]" width="830" height="570" blendColor="#161616FF" opacity="0.78" />
-        <Label id="paneTitle" translation="[420, 136]" width="760" height="36" vertAlign="center" color="#EBEBEBFF">
-            <Font role="font" uri="font:BoldSystemFontFile" size="22" />
+        <Group id="tabs" translation="[120, 148]" />
+        <!-- small section heading over the cards -->
+        <Label id="paneTitle" translation="[406, 148]" width="760" height="20" vertAlign="center" color="#9A9A9AFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="13" />
         </Label>
-        <!-- clips each category's options to the pane; the options group scrolls inside it -->
-        <Group id="container" clippingRect="[390, 180, 830, 500]" />
+        <!-- clips each category's cards; the cards group scrolls inside it -->
+        <Group id="container" clippingRect="[380, 172, 860, 540]" />
     </children>
 </component>

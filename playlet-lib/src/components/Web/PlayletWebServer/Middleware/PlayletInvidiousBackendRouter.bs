@@ -1,3 +1,4 @@
+import "pkg:/components/Services/Innertube/TykeYouTubeMusic.bs"
 import "pkg:/components/Services/Innertube/InnertubeService.bs"
 import "pkg:/components/Web/WebServer/Http/HttpRouter.bs"
 
@@ -352,8 +353,21 @@ namespace Http
                 options.continuation = continuation
             end if
 
+            ' TykeTube: ytmRow=N is row N of the YouTube Music home page, with its own title
+            if IsString(request.query.ytmRow)
+                ytm = TykeYouTubeMusic.GetHome(accessToken)
+                response.Json(m.TykePickRow(ytm, request.query.ytmRow.ToInt(), false))
+                return true
+            end if
+
             ' TykeTube: music=true asks the TV app's Music page instead (personalised when signed in)
             isMusic = request.query.music = "true"
+            if isMusic and IsString(request.query.musicRow)
+                ' musicRow=N: the N-th personal row of that page (charts and new releases skipped), with its title
+                page = InnertubeService.GetBrowseAuthenticatedPage("FEtopics_music", options)
+                response.Json(m.TykePickRow(page, request.query.musicRow.ToInt(), true))
+                return true
+            end if
             if isMusic
                 result = InnertubeService.GetBrowseAuthenticatedPage("FEtopics_music", options)
             else
@@ -381,6 +395,26 @@ namespace Http
             response.Json(result.feeds[0])
 
             return true
+        end function
+
+        ' TykeTube: one row of a multi-row page as { items, rowTitle } ({ items: [] } when there's no such row,
+        ' which hides the row).
+        function TykePickRow(page as object, index as integer, personalOnly as boolean) as object
+            if page = invalid or page.error <> invalid or not IsArray(page.feeds)
+                return { items: [] }
+            end if
+            n = 0
+            for each feed in page.feeds
+                title = LCase(ValidString(feed.title))
+                generic = title.InStr("top ") >= 0 or title.InStr("chart") >= 0 or title.InStr("new release") >= 0
+                if IsArray(feed.items) and feed.items.Count() > 0 and not (personalOnly and generic)
+                    if n = index
+                        return { items: feed.items, rowTitle: ValidString(feed.title) }
+                    end if
+                    n += 1
+                end if
+            end for
+            return { items: [] }
         end function
 
         ' The music page's rows, minus the charts/new-release rows the Music tab already shows, as one list.

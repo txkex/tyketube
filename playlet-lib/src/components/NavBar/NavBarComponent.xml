@@ -11,25 +11,36 @@
         <field id="iconPosterVisible" type="boolean" alias="IconPoster.visible" />
         <field id="iconPosterUri" type="uri" alias="IconPoster.uri" />
         <field id="profileIconVisible" type="boolean" alias="ProfileIcon.visible" />
+        <field id="width" type="float" onChange="Repaint" />
     </interface>
 
     <children>
+        <!-- TykeTube highlight: a round button in the theme colour on the current screen while the menu is
+             closed, a white pill across the row while it's open -->
+        <Poster
+            id="navHighlight"
+            uri="pkg:/images/tyke-chip.$$RES$$.9.png"
+            width="46"
+            height="46"
+            translation="[5,2]"
+            visible="false" />
+
         <Poster
             id="IconPoster"
-            width="32"
-            height="32"
-            translation="[8,8]" />
+            width="30"
+            height="30"
+            translation="[13,10]" />
 
         <ProfileIcon
             id="ProfileIcon"
-            translation="[4,4]"
+            translation="[8,5]"
             visible="false" />
 
         <Label
             id="TitleLabel"
             height="32"
             vertAlign="center"
-            translation="[55,8]"
+            translation="[62,9]"
             visible="false">
             <Font role="font" uri="font:SystemFontFile" size="22" />
         </Label>
@@ -38,7 +49,7 @@
             id="TitleLabelFocused"
             height="32"
             vertAlign="center"
-            translation="[55,8]"
+            translation="[62,9]"
             visible="false">
             <Font role="font" uri="font:MediumSystemFontFile" size="22" />
         </Label>

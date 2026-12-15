@@ -1,12 +1,87 @@
-# TykeTube Music tab. The first row is personal (needs a signed-in profile); the others are shelves
-# of YouTube's "Music" channel page, picked by title.
-- title: Recommended music
-  id: music_recommended
+# TykeTube Music tab, built around your music:
+# - the YouTube Music home page first (Quick picks, Listen again, Mixed for you...; personal when signed in),
+#   each row titled by YouTube; rows YouTube doesn't send are hidden
+# - then your personal rows from YouTube's Music page
+# - then a few charts
+- title: YouTube Music
+  id: music_ytm_0
   feedSources:
-    - id: music_recommended_src
-      title: Recommended music
+    - id: music_ytm_0_src
+      title: YouTube Music
       apiType: Invidious
-      endpoint: auth_music_recommended
+      endpoint: auth_music_row
+      queryParams:
+        ytmRow: "0"
+
+- title: YouTube Music
+  id: music_ytm_1
+  feedSources:
+    - id: music_ytm_1_src
+      title: YouTube Music
+      apiType: Invidious
+      endpoint: auth_music_row
+      queryParams:
+        ytmRow: "1"
+
+- title: YouTube Music
+  id: music_ytm_2
+  feedSources:
+    - id: music_ytm_2_src
+      title: YouTube Music
+      apiType: Invidious
+      endpoint: auth_music_row
+      queryParams:
+        ytmRow: "2"
+
+- title: YouTube Music
+  id: music_ytm_3
+  feedSources:
+    - id: music_ytm_3_src
+      title: YouTube Music
+      apiType: Invidious
+      endpoint: auth_music_row
+      queryParams:
+        ytmRow: "3"
+
+- title: YouTube Music
+  id: music_ytm_4
+  feedSources:
+    - id: music_ytm_4_src
+      title: YouTube Music
+      apiType: Invidious
+      endpoint: auth_music_row
+      queryParams:
+        ytmRow: "4"
+
+- title: For you
+  id: music_mine_0
+  feedSources:
+    - id: music_mine_0_src
+      title: For you
+      apiType: Invidious
+      endpoint: auth_music_row
+      queryParams:
+        musicRow: "0"
+
+- title: For you
+  id: music_mine_1
+  feedSources:
+    - id: music_mine_1_src
+      title: For you
+      apiType: Invidious
+      endpoint: auth_music_row
+      queryParams:
+        musicRow: "1"
+
+- title: For you
+  id: music_mine_2
+  feedSources:
+    - id: music_mine_2_src
+      title: For you
+      apiType: Invidious
+      endpoint: auth_music_row
+      queryParams:
+        musicRow: "2"
 
 - title: Today's Biggest Hits
   id: music_hits
@@ -40,47 +115,3 @@
       queryParams:
         type: Music
         shelf: top charts
-
-- title: New & Trending Songs
-  id: music_trending
-  feedSources:
-    - id: music_trending_src
-      title: New & Trending Songs
-      apiType: Invidious
-      endpoint: trending
-      queryParams:
-        type: Music
-        shelf: trending songs
-
-- title: Artists on the Rise
-  id: music_rising
-  feedSources:
-    - id: music_rising_src
-      title: Artists on the Rise
-      apiType: Invidious
-      endpoint: trending
-      queryParams:
-        type: Music
-        shelf: on the rise
-
-- title: Live Performances
-  id: music_live
-  feedSources:
-    - id: music_live_src
-      title: Live Performances
-      apiType: Invidious
-      endpoint: trending
-      queryParams:
-        type: Music
-        shelf: live performances
-
-- title: Music for any Mood
-  id: music_mood
-  feedSources:
-    - id: music_mood_src
-      title: Music for any Mood
-      apiType: Invidious
-      endpoint: trending
-      queryParams:
-        type: Music
-        shelf: mood

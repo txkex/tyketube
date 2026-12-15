@@ -304,6 +304,10 @@ function PushTransportToRenderers() as void
     ' transportMode set last on the bif so the on-enter cursorMs write above stays guarded by visible=false
     ' (one RenderTiles on enter, not two).
     m.bifDisplay.transportMode = mode
+    ' TykeTube: hide the title while seeking so it never covers the thumbnails.
+    if m.tykeTitleGroup <> invalid
+        m.tykeTitleGroup.visible = (mode = TransportController.Mode.Idle)
+    end if
     m.buttonRow.transportMode = mode
 
     ' SponsorBlock chapter label: the segment title while the cursor sits inside a segment (no-op + "" when off
@@ -361,9 +365,9 @@ function OnKeyEvent(key as string, press as boolean) as boolean
     if press and CanFocusInteract()
         ' Up/Down move between the two tiers; a no-op at the ends is still consumed — Up at the top tier
         ' (the buttons) pulses the focused button so the press visibly lands somewhere.
-        ' TykeTube: Down from the bar (the bottom tier) opens "More videos & description".
+        ' TykeTube: Down from the buttons (the bottom tier) opens "More videos & description".
         ' Only once the controls have settled, so a quick "Down, Down" to wake them doesn't open it.
-        if key = RemoteKeys.Down and m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Bar
+        if key = RemoteKeys.Down and m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Buttons
             if TykeControlsSettled()
                 TykeOpenMore()
             else
@@ -379,8 +383,8 @@ function OnKeyEvent(key as string, press as boolean) as boolean
                     m.focusedButton = PlayerCoordinatorLogic.PlayerButton.PlayPause
                 end if
                 SetFocusTarget(newTarget)
-            else if m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Buttons
-                m.buttonRow.nudge = true
+            else if m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Bar
+                ArmAutoHide() ' Up at the top tier (the bar): nothing above it
                 ArmAutoHide()
             end if
             return true
@@ -602,6 +606,9 @@ function SyncFocus() as void
     m.buttonRow.rowFocused = chromeShown and (m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Buttons)
     m.buttonRow.focusedIndex = m.focusedButton
     m.buttonRow.playing = (m.top.state = VideoState.Playing)
+    if m.tykePausedLabel <> invalid
+        m.tykePausedLabel.visible = (m.top.state = VideoState.Paused)
+    end if
     m.trickPlayBar.focused = chromeShown and (m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Bar)
 end function
 
@@ -688,8 +695,10 @@ function ShowChrome(instant = false as boolean) as void
     if wasHidden
         TykeMarkControlsChanged()
     end if
+    ' TykeTube: land on the buttons (Play/Pause), not the bar, so Left/Right move between buttons and
+    ' never skip the video by accident. Up reaches the bar to scrub; Rev/Fwd still seek from anywhere.
     if wasHidden and not instant and m.transport.transportMode = TransportController.Mode.Idle
-        m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Bar
+        m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Buttons
         m.focusedButton = PlayerCoordinatorLogic.PlayerButton.PlayPause
     end if
     PushTransportToRenderers()
@@ -759,7 +768,8 @@ end function
 
 function OnAutoHideFire() as void
     ' auto-hide ONLY when no transport is active (a rewound-sit / scrub keeps the chrome up).
-    if m.transport.transportMode = TransportController.Mode.Idle
+    ' TykeTube: the menu stays up while the video is paused (Back or play hides it).
+    if m.transport.transportMode = TransportController.Mode.Idle and m.top.state <> VideoState.Paused
         HideChrome()
     end if
 end function

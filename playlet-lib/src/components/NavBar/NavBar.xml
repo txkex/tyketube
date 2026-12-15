@@ -9,22 +9,32 @@
     </interface>
 
     <children>
-        <Rectangle
+        <!-- TykeTube: a floating rounded pill behind the icons; it widens into a rounded panel when focused -->
+        <Poster
+            id="Pill"
+            uri="pkg:/images/tyke-card.$$RES$$.9.png"
+            width="66"
+            height="500"
+            translation="[8, 136]"
+            blendColor="#141414FF"
+            opacity="0.6" />
+
+        <Poster
             id="SideBar"
-            width="170"
-            height="720"
-            color="#161616"
+            uri="pkg:/images/tyke-card.$$RES$$.9.png"
+            width="232"
+            height="500"
+            blendColor="#141414FF"
             opacity="0.55"
-            translation="[62,0]"
-            visible="false">
-        </Rectangle>
+            translation="[8, 136]"
+            visible="false" />
 
         <Rectangle
             id="Background"
             height="720"
             width="62"
-            color="#161616"
-            opacity="0.55">
+            color="#16161600"
+            opacity="1">
 
             <Poster
                 id="LogoFav"
@@ -39,10 +49,6 @@
                 translation="[16, 52]"
                 opacity="0"
                 uri="pkg:/images/logo-dark.png">
-                <AppVersionLabel
-                    fontUri="font:BoldSystemFontFile"
-                    fontSize="16"
-                    translation="[0, 40]" />
             </Poster>
 
             <MarkupList
@@ -50,7 +56,7 @@
                 itemSize="[190,50]"
                 itemComponentName="NavBarComponent"
                 focusFootprintBitmapUri=""
-                focusBitmapUri="pkg:/images/white.$$RES$$.9.png"
+                focusBitmapUri="pkg:/images/tyke-clear.png"
                 focusBitmapBlendColor="0xFFFFFF33"
                 vertFocusAnimationStyle="floatingFocus"
                 numRows="7"
@@ -66,7 +72,7 @@
             <FloatFieldInterpolator
                 id="SideBarFadeInterpolator"
                 key="[0.0, 0.5, 1.0]"
-                keyValue="[0.0, 0.5, 1.0]"
+                keyValue="[0.0, 0.6, 0.92]"
                 fieldToInterp="SideBar.opacity" />
             <FloatFieldInterpolator
                 id="LogoFavFadeInterpolator"
@@ -81,7 +87,7 @@
             <FloatFieldInterpolator
                 id="BackgroundFadeInterpolator"
                 key="[0.0, 0.5, 1.0]"
-                keyValue="[0.55, 0.75, 0.9]"
+                keyValue="[1.0, 1.0, 1.0]"
                 fieldToInterp="Background.opacity" />
         </Animation>
     </children>

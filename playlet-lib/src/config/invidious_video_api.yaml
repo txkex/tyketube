@@ -214,6 +214,23 @@ auth_music_recommended:
       type: boolean
       default: true
 
+# TykeTube: one row of the YouTube Music home page (ytmRow) or of the TV app's Music page (musicRow).
+auth_music_row:
+  title: Music
+  url: /api/v1/popular
+  authenticated: true
+  queryParams:
+    recommended:
+      type: boolean
+      default: true
+    music:
+      type: boolean
+      default: true
+    musicRow:
+      type: string
+    ytmRow:
+      type: string
+
 auth_recommended:
   title: Recommended
   url: /api/v1/popular

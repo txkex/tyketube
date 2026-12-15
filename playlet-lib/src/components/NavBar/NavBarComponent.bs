@@ -1,3 +1,11 @@
+import "pkg:/components/TykeTube/TykeTheme.bs"
+
+function Init()
+    m.highlight = m.top.findNode("navHighlight")
+    m.icon = m.top.findNode("IconPoster")
+    m.title = m.top.findNode("TitleLabelFocused")
+end function
+
 function OnContentSet() as void
     content = m.top.itemContent
     if content = invalid
@@ -22,8 +30,40 @@ end function
 
 function OnItemHasFocusChange() as void
     itemHasFocus = m.top.itemHasFocus
-    m.top.titleLabelFocusedVisible = itemHasFocus
-    m.top.titleLabelVisible = not itemHasFocus
+    if m.top.listHasFocus
+        m.top.titleLabelFocusedVisible = itemHasFocus
+        m.top.titleLabelVisible = not itemHasFocus
+    end if
+    Repaint()
+end function
+
+function Repaint() as void
+    if m.highlight = invalid
+        return
+    end if
+    focused = m.top.itemHasFocus
+    m.highlight.visible = focused
+    if focused and m.top.listHasFocus
+        ' menu open: white pill across the row, dark icon and text on it
+        m.highlight.translation = [0, 0]
+        m.highlight.width = m.top.width
+        m.highlight.height = 50
+        m.highlight.blendColor = "#EBEBEBFF"
+        m.icon.blendColor = "#161616FF"
+        m.title.color = "#161616FF"
+    else
+        ' menu closed: the current screen's icon sits on a round button in the theme colour
+        m.highlight.translation = [5, 2]
+        m.highlight.width = 46
+        m.highlight.height = 46
+        m.highlight.blendColor = TykeTheme.Accent()
+        if focused
+            m.icon.blendColor = "#161616FF"
+        else
+            m.icon.blendColor = "#EBEBEBFF"
+        end if
+        m.title.color = "#EBEBEBFF"
+    end if
 end function
 
 function OnListHasFocusChange()
@@ -31,9 +71,10 @@ function OnListHasFocusChange()
     if not listHasFocus
         m.top.titleLabelFocusedVisible = false
         m.top.titleLabelVisible = false
-        m.top.opacity = 0.8
+        m.top.opacity = 1
     else
         OnItemHasFocusChange()
         m.top.opacity = 1
     end if
+    Repaint()
 end function

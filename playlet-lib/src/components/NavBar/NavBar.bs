@@ -7,6 +7,7 @@ function Init()
     m.top.focusable = true
     m.sideBar = m.top.findNode("SideBar")
     m.background = m.top.findNode("Background")
+    m.pill = m.top.findNode("Pill")
     m.itemsList = m.top.findNode("ItemsList")
 
     m.fadeAnimation = m.top.findNode("FadeAnimation")
@@ -47,7 +48,15 @@ function ResizeNavBar() as void
     m.itemsList.itemSize = [minWidth, itemSize[1]]
     offset = minWidth - m.background.width + 30
     m.top.screenOffset = offset
-    m.sideBar.width = offset
+    ' the pill wraps the icons (list at y 150, rows 50 + 16 apart); the panel is the same pill, widened
+    rows = items.Count()
+    if rows > m.itemsList.numRows
+        rows = m.itemsList.numRows
+    end if
+    height = rows * 66 - 16 + 28
+    m.pill.height = height
+    m.sideBar.height = height
+    m.sideBar.width = minWidth + 18
 end function
 
 function OnListFirstFocus() as void

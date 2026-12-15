@@ -2,7 +2,7 @@ import "pkg:/components/VideoPlayerDev/TransportController.bs"
 import "pkg:/source/utils/Types.bs"
 
 ' Trackbar track spans x=68..1212: the left cluster starts at 68, the right cluster right-aligns to 1212.
-const ROW_Y = 560
+const ROW_Y = 620 ' TykeTube: below the bar and its time labels
 const BUTTON_SPACING = 14
 const TRACKBAR_LEFT_X = 68
 const TRACKBAR_RIGHT_X = 1212

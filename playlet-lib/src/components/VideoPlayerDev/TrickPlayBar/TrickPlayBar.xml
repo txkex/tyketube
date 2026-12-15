@@ -68,7 +68,10 @@
             text="LIVE" color="0xFEFEFEFF" horizAlign="left" vertAlign="top">
             <Font role="font" uri="font:BoldSystemFontFile" size="30" />
         </Label>
-        <Label id="chapterLabel" translation="[111, 25]" width="350" height="25"
-            color="0xFEFEFEFF" horizAlign="center" vertAlign="center" font="font:SmallestSystemFont" />
+        <!-- TykeTube: chapter on its own line above the bar, so it never sits on the times. -->
+        <Label id="chapterLabel" translation="[0, -32]" width="1144" height="24"
+            color="0xC8C8C8FF" horizAlign="left" vertAlign="center">
+            <Font role="font" uri="font:SystemFontFile" size="18" />
+        </Label>
     </children>
 </component>

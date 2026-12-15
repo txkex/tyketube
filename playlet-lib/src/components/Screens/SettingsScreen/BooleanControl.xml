@@ -1,17 +1,19 @@
-<component name="BooleanControl" extends="LayoutGroup" includes="Focus">
+<component name="BooleanControl" extends="Group" includes="Focus">
+    <!-- TykeTube: title and description on the left, an on/off switch on the right. OK flips it. -->
     <interface>
-        <field id="displayText" type="string" alias="Checkbox.title" />
+        <field id="displayText" type="string" alias="Title.text" />
         <field id="description" type="string" alias="Description.text" />
-        <field id="value" type="boolean" alias="Checkbox.value" onChange="OnValueChange" />
+        <field id="value" type="boolean" onChange="OnValueChange" />
         <function name="BindPreference" />
     </interface>
     <children>
-        <Checkbox id="Checkbox" wrapDividerHeight="0" wrapDividerBitmapUri="" />
-        <Label id="Description"
-            width="450"
-            color="0xb4b4b4ff"
-            wrap="true">
-            <Font role="font" uri="font:SystemFontFile" size="18" />
+        <Label id="Title" width="600" height="26" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="19" />
         </Label>
+        <Label id="Description" translation="[0, 28]" width="600" color="#A8A8A8FF" wrap="true" maxLines="2">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
+        </Label>
+        <Poster id="track" uri="pkg:/images/tyke-switch.png" translation="[690, 8]" width="52" height="30" />
+        <Poster id="knob" uri="pkg:/images/white-circle.png" translation="[716, 12]" width="22" height="22" blendColor="#FFFFFFFF" />
     </children>
 </component>

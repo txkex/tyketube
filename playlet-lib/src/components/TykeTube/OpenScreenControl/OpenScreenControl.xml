@@ -1,22 +1,22 @@
-<component name="OpenScreenControl" extends="LayoutGroup" includes="AutoBind,Focus">
+<component name="OpenScreenControl" extends="Group" includes="AutoBind,Focus">
     <!-- TykeTube settings row that opens a screen (Remote, Info) over Settings. -->
     <interface>
-        <field id="displayText" type="string" alias="Button.text" />
+        <field id="displayText" type="string" alias="TitleLabel.text" />
         <field id="description" type="string" alias="DescriptionLabel.text" />
         <field id="screenName" type="string" />
         <field id="appController" type="node" bind="/AppController" />
         <function name="BindPreference" />
     </interface>
     <children>
-        <Button
-            id="Button"
-            minWidth="340"
-            showFocusFootprint="true" />
-        <Label id="DescriptionLabel"
-            width="450"
-            color="0xb4b4b4ff"
-            wrap="true">
-            <Font role="font" uri="font:SystemFontFile" size="18" />
+        <Label id="TitleLabel" width="450" height="26" color="#EBEBEBFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="19" />
+        </Label>
+        <Button id="Button" text="Open" translation="[470, 0]" height="44" minWidth="110" maxWidth="272"
+            iconUri="" focusedIconUri="" showFocusFootprint="true"
+            focusBitmapUri="pkg:/images/tyke-chip.$$RES$$.9.png" focusFootprintBitmapUri="pkg:/images/tyke-chip-dim.$$RES$$.9.png"
+            textColor="#EBEBEBFF" focusedTextColor="#161616FF" textFont="font:SmallBoldSystemFont" focusedTextFont="font:SmallBoldSystemFont" />
+        <Label id="DescriptionLabel" translation="[0, 28]" width="450" color="#A8A8A8FF" wrap="true" maxLines="2">
+            <Font role="font" uri="font:SystemFontFile" size="15" />
         </Label>
     </children>
 </component>
